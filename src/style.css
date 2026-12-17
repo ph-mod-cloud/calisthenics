@@ -134,3 +134,17 @@ th{font-size:12px;color:var(--mute);font-weight:800}
 @media(min-width:900px){nav{inset-inline:auto;left:50%;transform:translateX(-50%);width:640px;bottom:14px;border:1px solid var(--line);border-radius:20px;overflow:hidden}#timer{bottom:calc(var(--nav) + 28px);max-width:640px;margin:auto;border-radius:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .grid2:not(:has(.card)){grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+/* per-exercise rest timer (sticky at the top of its card) */
+.xt{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:2;display:flex;align-items:center;gap:6px;margin:-4px 0 12px;padding:6px 8px;background:#0b0d11f2;border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.xt-l{font-size:12px;color:var(--mute);font-weight:800}
+.xt-b{min-height:34px;width:34px;padding:0;font:900 18px/1 Cairo,sans-serif}
+.xt-g{font:900 17px Cairo,sans-serif;direction:ltr;min-width:3.2em;text-align:center;color:var(--gold)}
+.xt-t{font:900 22px/1 Cairo,sans-serif;direction:ltr;color:#fff}
+.xt-s{display:none;min-height:34px;padding:2px 10px;font-size:13px}
+.xt.run{border-color:var(--red);box-shadow:0 0 0 1px #ff1e3c55,0 6px 20px -6px #ff1e3c88}
+.xt.run .xt-s{display:inline-flex;align-items:center}
+.xt.run .xt-l,.xt.run .xt-b,.xt.run .xt-g{display:none}
+.xt.over{background:linear-gradient(120deg,#ff1e3c,#b00c22);border-color:transparent;animation:pulse 1s ease-in-out infinite}
+.xt.over .xt-s{background:#fff;color:#b00c22;box-shadow:none}
+.okb{min-width:44px;font:900 20px/1 Cairo,sans-serif;color:var(--mute)}
+.okb.on{background:linear-gradient(135deg,#2fd17f,#139a57);border-color:transparent;color:#fff;box-shadow:0 0 0 1px #3ee08f55,0 6px 18px -6px #3ee08f88}

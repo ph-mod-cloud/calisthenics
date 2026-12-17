@@ -321,13 +321,13 @@ V.today=()=>{
    while(ex.sets.length<it.s)ex.sets.push({v:'',r:''});
    const last=hist(it.key,it.lad?it.level:null)[0];
    const rd=ready(it);
-   h+=`<div class="card" id="c${ix}"><div class="row"><div class="sp"><h3>${esc(it.ar)} <span class="en">(${esc(it.en)})</span></h3>
+   h+=`<div class="card" id="c${ix}">${xtHtml(ix,it)}<div class="row"><div class="sp"><h3>${esc(it.ar)} <span class="en">(${esc(it.en)})</span></h3>
    <div><span class="tgt">${ar(it.s)} جولات × ${ar(it.lo)}–${ar(it.hi)} ${unitAr(it.u)}</span> · راحة ${restAr(it.rest)} · <span class="tag">RPE ${ar(it.rpe)}</span>${it.lad?` <span class="tag">خطوة ${ar(it.level+1)} من ${ar(it.fam.steps.length)}</span>`:''}</div></div></div>
    ${it.note?`<p class="mute" style="margin:6px 0 0">${esc(it.note)}</p>`:''}${it.why?`<p class="mute" style="margin:6px 0 0">${esc(it.why)}</p>`:''}
    ${last?`<p class="mute" style="margin:6px 0 0">آخر مرة (${ar(last.date)}): ${last.sets.map(x=>ar(x.v)).join('، ')}</p>`:''}
    ${rd?`<div class="okmsg">كمّلت الحد الأعلى جلستين ورا بعض. جاهز للخطوة اللي بعدها. <button class="sm acc" data-up="${it.lad}">انتقل للخطوة التالية</button></div>`:''}
-   <div class="sets"><span class="h">#</span><span class="h">${it.u==='sec'?'الثواني':'العدّات'}</span><span class="h">الراحة بعدها (ث)</span><span></span>
-   ${ex.sets.map((x,j)=>`<span>${ar(j+1)}</span><input id="v_${ix}_${j}" data-slot="${slot}" data-j="${j}" data-f="v" inputmode="numeric" placeholder="${ar(it.hi)}" value="${esc(x.v)}" aria-label="مجموعة ${j+1}"><input id="r_${ix}_${j}" data-slot="${slot}" data-j="${j}" data-f="r" inputmode="numeric" placeholder="${ar(it.rest)}" value="${esc(x.r)}" aria-label="راحة مجموعة ${j+1}"><button class="sm" data-timer="${ix}_${j}" data-rest="${it.rest}" data-n="${esc(it.ar)}">مؤقت</button>`).join('')}
+   <div class="sets"><span class="h">#</span><span class="h">${it.u==='sec'?'الثواني':'العدّات'}</span><span class="h">الراحة بعدها (ث)</span><span class="h">تم</span>
+   ${ex.sets.map((x,j)=>`<span>${ar(j+1)}</span><input id="v_${ix}_${j}" data-slot="${slot}" data-j="${j}" data-f="v" inputmode="numeric" placeholder="${ar(it.hi)}" value="${esc(x.v)}" aria-label="مجموعة ${j+1}"><input id="r_${ix}_${j}" data-slot="${slot}" data-j="${j}" data-f="r" inputmode="numeric" placeholder="${ar(it.rest)}" value="${esc(x.r)}" aria-label="راحة مجموعة ${j+1}"><button class="sm okb${x.ok?' on':''}" data-done="${ix}_${j}" aria-label="خلصت مجموعة ${j+1}">✓</button>`).join('')}
    </div>
    <div class="row" style="margin-top:8px"><button class="sm" data-add="${slot}">+ مجموعة</button>${it.lad?`<span class="sp"></span><button class="sm" data-down="${it.lad}" ${it.level?'':'disabled'}>خطوة أسهل</button><button class="sm" data-up="${it.lad}" ${it.level<it.fam.steps.length-1?'':'disabled'}>خطوة أصعب</button>`:''}</div>
    ${tgtHtml(it.key)}<details><summary>شرح التمرين</summary>${exHow(it)}</details><button class="sm" data-mo="${it.lad?'l:'+it.lad+':'+it.level:'f:'+it.key}">شوف الحركة بالمجسم</button></div>`;
@@ -350,13 +350,17 @@ A.today=()=>{
   else if(t.dataset.ck)d.ck[t.dataset.ck]=t.checked;
   else if(t.id==='notes')d.notes=t.value;else if(t.id==='srpe')d.rpe=t.value;else if(t.id==='steps')d.steps=t.value;else if(t.id==='walk')d.walk=t.value;
   saveDraft()};
- v.onchange=e=>{v.oninput(e);const t=e.target;if(t.dataset.f==='v'&&t.value&&(!T||T.id!==t.id.slice(2))){const b=document.querySelector(`[data-timer="${t.id.slice(2)}"]`);if(b)startTimer(b.dataset.timer,+b.dataset.rest,b.dataset.n)}};
+ v.onchange=e=>v.oninput(e);
  v.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.day){const i=+b.dataset.day;draft=newDraft(d.date,WEEK[i][1],i);saveDraft();render()}
   else if(b.dataset.add){d.ex[b.dataset.add].sets.push({v:'',r:''});saveDraft();render()}
   else if(b.dataset.up||b.dataset.down){const k=b.dataset.up||b.dataset.down,L=LAD[k],lv={...st.settings.levels};const cur=lv[k]??L.start;lv[k]=Math.max(0,Math.min(L.steps.length-1,cur+(b.dataset.up?1:-1)));
    for(const s in d.ex)if(s.endsWith('_'+k))delete d.ex[s];saveDraft();await put('settings','s',{...st.settings,levels:lv});toast('صرت في: '+L.steps[lv[k]].ar);render()}
-  else if(b.dataset.timer){startTimer(b.dataset.timer,+b.dataset.rest,b.dataset.n)}
+  else if(b.dataset.done){doneSet(b.dataset.done)}
+  else if(b.dataset.xstop){stopTimer(true)}
+  else if(b.dataset.rs){const k=b.dataset.rs,v0=restOf({key:k,rest:+b.dataset.def}),nv=Math.max(15,Math.min(600,v0+(+b.dataset.d)));
+   document.querySelectorAll(`[data-rsg="${k}"]`).forEach(e=>e.textContent=fmtSec(nv));if(T&&T.key===k){T.target=nv;tick()}
+   await put('settings','s',{...st.settings,rest:{...(st.settings.rest||{}),[k]:nv}})}
   else if(b.dataset.mo){goMotion(b.dataset.mo)}
   else if(b.id==='dlbtn'){await put('settings','s',{...st.settings,deloadAt:today()});toast('تمام، العدّاد بدأ من جديد');render()}
   else if(b.id==='reset'){draft=newDraft(d.date,d.sid);saveDraft();render()}
@@ -377,18 +381,35 @@ async function saveSession(){
 
 /* ---------- مؤقت الراحة ---------- */
 let T=null;
-function beep(){try{const c=T.ac;if(!c)return;const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.value=.2;o.start();o.stop(c.currentTime+.4)}catch{}try{navigator.vibrate?.(300)}catch{}}
-function startTimer(id,target,name){
+const restOf=it=>(st.settings.rest||{})[it.key]??it.rest;
+const xtHtml=(ix,it)=>`<div class="xt" id="xt${ix}"><span class="xt-l">الراحة</span><button class="sm xt-b" data-rs="${it.key}" data-def="${it.rest}" data-d="-15" aria-label="أقل ١٥ ثانية">−</button><b class="xt-g" data-rsg="${it.key}">${fmtSec(restOf(it))}</b><button class="sm xt-b" data-rs="${it.key}" data-def="${it.rest}" data-d="15" aria-label="زيادة ١٥ ثانية">+</button><span class="sp"></span><b class="xt-t" id="xtt${ix}"></b><button class="sm acc xt-s" id="xs${ix}" data-xstop="1">خلصت الراحة</button></div>`;
+function beep(){try{const c=T.ac;if(!c)return;const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.value=.2;o.start();o.stop(c.currentTime+.4)}catch{}try{navigator.vibrate?.([300,120,300])}catch{}}
+// id = the set whose rest is being timed ("ix_j"); card = the exercise card that shows the timer.
+function startTimer(id,target,card,key){
  stopTimer(false);
  let ac=null;try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch{}
- T={id,target,t0:Date.now(),ac,beeped:false};
- $('timer').style.display='block';$('tlab').textContent=(name?name+' · ':'')+'راحة · الهدف '+fmtSec(target)+' · يبدأ تلقائي لا سجّلت مجموعة';
+ T={id,target,card,key,t0:Date.now(),ac,beeped:false};
  T.h=setInterval(tick,250);tick();
 }
-function tick(){const s=(Date.now()-T.t0)/1000;$('tt').textContent=fmtSec(s)+' / '+fmtSec(T.target);const over=s>=T.target;$('timer').classList.toggle('over',over);if(over&&!T.beeped){T.beeped=true;beep()}}
+function tick(){if(!T)return;const s=(Date.now()-T.t0)/1000,over=s>=T.target,bar=$('xt'+T.card),el=$('xtt'+T.card);
+ if(bar){bar.classList.add('run');bar.classList.toggle('over',over);el.textContent=fmtSec(s)+' / '+fmtSec(T.target)}
+ if(over&&!T.beeped){T.beeped=true;beep()}}
 function stopTimer(write){if(!T)return;clearInterval(T.h);const s=Math.round((Date.now()-T.t0)/1000);
- if(write){const[ix,j]=T.id.split('_');const inp=$('r_'+ix+'_'+j);if(inp){inp.value=s;inp.dispatchEvent(new Event('input',{bubbles:true}))}}
- try{T.ac?.close()}catch{}T=null;$('timer').style.display='none';$('timer').classList.remove('over')}
+ if(write){const[ix,j]=T.id.split('_');const inp=$('r_'+ix+'_'+j);if(inp){inp.value=s;inp.dispatchEvent(new Event('input',{bubbles:true}))}else{const d=getDraft();for(const k in d.ex)if(k.startsWith(ix+'_')&&d.ex[k].sets[j]){d.ex[k].sets[j].r=String(s);saveDraft()}}}
+ const bar=$('xt'+T.card);if(bar){bar.classList.remove('run','over');$('xtt'+T.card).textContent=''}
+ try{T.ac?.close()}catch{}T=null}
+function doneSet(id){
+ const[ix,j]=id.split('_').map(Number),inp=$('v_'+ix+'_'+j);if(!inp)return;
+ if(!inp.value){inp.value=String(inp.placeholder).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));inp.dispatchEvent(new Event('input',{bubbles:true}))}
+ const d=getDraft(),slot=inp.dataset.slot;d.ex[slot].sets[j].ok=true;saveDraft();
+ document.querySelector(`[data-done="${id}"]`)?.classList.add('on');
+ stopTimer(true);
+ const it=item(SESS[d.sid].items[ix],st.settings.levels),rest=restOf(it);
+ if($('v_'+ix+'_'+(j+1))){startTimer(id,rest,ix,it.key);return}
+ const nx=$('c'+(ix+1));
+ if(nx){startTimer(id,rest,ix+1,it.key);nx.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});toast('خلصت '+it.ar+'. ارتاح وبعدها التمرين اللي بعده')}
+ else toast('خلصت كل التمارين! احفظ جلسة اليوم');
+}
 $('tstop').onclick=()=>stopTimer(true);$('tcancel').onclick=()=>stopTimer(false);
 
 /* ---------- محرّك المجسم المتحرك ---------- */
