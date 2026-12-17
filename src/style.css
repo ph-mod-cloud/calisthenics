@@ -148,3 +148,16 @@ th{font-size:12px;color:var(--mute);font-weight:800}
 .xt.over .xt-s{background:#fff;color:#b00c22;box-shadow:none}
 .okb{min-width:44px;font:900 20px/1 Cairo,sans-serif;color:var(--mute)}
 .okb.on{background:linear-gradient(135deg,#2fd17f,#139a57);border-color:transparent;color:#fff;box-shadow:0 0 0 1px #3ee08f55,0 6px 18px -6px #3ee08f88}
+/* PRs + heatmap */
+:root{--hm0:#232731;--hmb:#2d313b}
+.pr{margin:6px 0 0;font-size:14px;color:var(--gold)}
+.pr b{font:900 16px Cairo,sans-serif}
+.prl .n{background:var(--gold);color:#1a1205}
+details.xw{margin-top:6px}details.xw summary{min-height:38px;font-size:14px;color:var(--mute)}
+.hmw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hmw figure{margin:0;background:radial-gradient(80% 60% at 50% 40%,#ff1e3c14,transparent 70%),#0b0d11;border:1px solid var(--line);border-radius:16px;padding:8px}
+.hmw figcaption{text-align:center;font:800 13px Cairo,sans-serif;color:var(--mute)}
+.hm{width:100%;max-height:340px;display:block}
+.hm ellipse{stroke:#060709;stroke-width:1.5;transition:fill .3s}
+.hml{display:flex;align-items:center;gap:8px;margin-top:8px;font:800 12px Cairo,sans-serif;color:var(--mute)}
+.hml i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--hm0),color-mix(in srgb,var(--red) 25%,var(--hm0)),var(--red))}

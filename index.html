@@ -166,6 +166,19 @@ th{font-size:12px;color:var(--mute);font-weight:800}
 .xt.over .xt-s{background:#fff;color:#b00c22;box-shadow:none}
 .okb{min-width:44px;font:900 20px/1 Cairo,sans-serif;color:var(--mute)}
 .okb.on{background:linear-gradient(135deg,#2fd17f,#139a57);border-color:transparent;color:#fff;box-shadow:0 0 0 1px #3ee08f55,0 6px 18px -6px #3ee08f88}
+/* PRs + heatmap */
+:root{--hm0:#232731;--hmb:#2d313b}
+.pr{margin:6px 0 0;font-size:14px;color:var(--gold)}
+.pr b{font:900 16px Cairo,sans-serif}
+.prl .n{background:var(--gold);color:#1a1205}
+details.xw{margin-top:6px}details.xw summary{min-height:38px;font-size:14px;color:var(--mute)}
+.hmw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hmw figure{margin:0;background:radial-gradient(80% 60% at 50% 40%,#ff1e3c14,transparent 70%),#0b0d11;border:1px solid var(--line);border-radius:16px;padding:8px}
+.hmw figcaption{text-align:center;font:800 13px Cairo,sans-serif;color:var(--mute)}
+.hm{width:100%;max-height:340px;display:block}
+.hm ellipse{stroke:#060709;stroke-width:1.5;transition:fill .3s}
+.hml{display:flex;align-items:center;gap:8px;margin-top:8px;font:800 12px Cairo,sans-serif;color:var(--mute)}
+.hml i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--hm0),color-mix(in srgb,var(--red) 25%,var(--hm0)),var(--red))}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -410,11 +423,12 @@ V.today=()=>{
    h+=`<div class="card" id="c${ix}">${xtHtml(ix,it)}<div class="row"><div class="sp"><h3>${esc(it.ar)} <span class="en">(${esc(it.en)})</span></h3>
    <div><span class="tgt">${ar(it.s)} جولات × ${ar(it.lo)}–${ar(it.hi)} ${unitAr(it.u)}</span> · راحة ${restAr(it.rest)} · <span class="tag">RPE ${ar(it.rpe)}</span>${it.lad?` <span class="tag">خطوة ${ar(it.level+1)} من ${ar(it.fam.steps.length)}</span>`:''}</div></div></div>
    ${it.note?`<p class="mute" style="margin:6px 0 0">${esc(it.note)}</p>`:''}${it.why?`<p class="mute" style="margin:6px 0 0">${esc(it.why)}</p>`:''}
-   ${last?`<p class="mute" style="margin:6px 0 0">آخر مرة (${ar(last.date)}): ${last.sets.map(x=>ar(x.v)).join('، ')}</p>`:''}
+   ${last?`<p class="mute" style="margin:6px 0 0">آخر مرة (${ar(last.date)}): ${last.sets.map(x=>ar(x.v)).join('، ')}${last.w?' · +'+ar(last.w)+' كجم':''}</p>`:''}${prLine(it)}
    ${rd?`<div class="okmsg">كمّلت الحد الأعلى جلستين ورا بعض. جاهز للخطوة اللي بعدها. <button class="sm acc" data-up="${it.lad}">انتقل للخطوة التالية</button></div>`:''}
    <div class="sets"><span class="h">#</span><span class="h">${it.u==='sec'?'الثواني':'العدّات'}</span><span class="h">الراحة بعدها (ث)</span><span class="h">تم</span>
    ${ex.sets.map((x,j)=>`<span>${ar(j+1)}</span><input id="v_${ix}_${j}" data-slot="${slot}" data-j="${j}" data-f="v" inputmode="numeric" placeholder="${ar(it.hi)}" value="${esc(x.v)}" aria-label="مجموعة ${j+1}"><input id="r_${ix}_${j}" data-slot="${slot}" data-j="${j}" data-f="r" inputmode="numeric" placeholder="${ar(it.rest)}" value="${esc(x.r)}" aria-label="راحة مجموعة ${j+1}"><button class="sm okb${x.ok?' on':''}" data-done="${ix}_${j}" aria-label="خلصت مجموعة ${j+1}">✓</button>`).join('')}
    </div>
+   <details class="xw"${ex.w||ex.note?' open':''}><summary>وزن إضافي وملاحظة</summary><div class="fgrid"><div><label for="w_${ix}">وزن إضافي (كجم)</label><input id="w_${ix}" data-slot="${slot}" data-x="w" inputmode="decimal" placeholder="٠" value="${esc(ex.w||'')}"></div><div><label for="n_${ix}">ملاحظة</label><input id="n_${ix}" data-slot="${slot}" data-x="note" maxlength="300" value="${esc(ex.note||'')}"></div></div></details>
    <div class="row" style="margin-top:8px"><button class="sm" data-add="${slot}">+ مجموعة</button>${it.lad?`<span class="sp"></span><button class="sm" data-down="${it.lad}" ${it.level?'':'disabled'}>خطوة أسهل</button><button class="sm" data-up="${it.lad}" ${it.level<it.fam.steps.length-1?'':'disabled'}>خطوة أصعب</button>`:''}</div>
    ${tgtHtml(it.key)}<details><summary>شرح التمرين</summary>${exHow(it)}</details><button class="sm" data-mo="${it.lad?'l:'+it.lad+':'+it.level:'f:'+it.key}">شوف الحركة بالمجسم</button></div>`;
   });
@@ -432,7 +446,8 @@ function deloadDue(){const from=st.settings.deloadAt||st.settings.start;const w=
 A.today=()=>{
  const d=getDraft(),v=$('view');{const o=document.querySelector('.day.on'),sc=o?.parentElement;if(o&&sc)sc.scrollLeft+=o.getBoundingClientRect().left-sc.getBoundingClientRect().left-(sc.clientWidth-o.clientWidth)/2}
  v.oninput=e=>{const t=e.target;
-  if(t.dataset.slot){d.ex[t.dataset.slot].sets[+t.dataset.j][t.dataset.f]=t.value.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));}
+  if(t.dataset.x){d.ex[t.dataset.slot][t.dataset.x]=t.dataset.x==='w'?t.value.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace('٫','.'):t.value}
+  else if(t.dataset.slot){d.ex[t.dataset.slot].sets[+t.dataset.j][t.dataset.f]=t.value.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));}
   else if(t.dataset.ck)d.ck[t.dataset.ck]=t.checked;
   else if(t.id==='notes')d.notes=t.value;else if(t.id==='srpe')d.rpe=t.value;else if(t.id==='steps')d.steps=t.value;else if(t.id==='walk')d.walk=t.value;
   saveDraft()};
@@ -458,7 +473,7 @@ async function saveSession(){
  const entries=[];
  S.items.forEach((raw,ix)=>{const it=item(raw,lv),slot=ix+'_'+it.key,ex=d.ex[slot];if(!ex)return;
   const sets=ex.sets.map(x=>({v:num(x.v),r:num(x.r)})).filter(x=>x.v!=null);
-  if(sets.length)entries.push({key:it.key,level:it.lad?it.level:null,ar:it.ar,en:it.en,u:it.u,lo:it.lo,hi:it.hi,sets})});
+  if(sets.length)entries.push({key:it.key,level:it.lad?it.level:null,ar:it.ar,en:it.en,u:it.u,lo:it.lo,hi:it.hi,sets,w:num(ex.w)||null,note:(ex.note||'').slice(0,300)})});
  if(d.sid!=='REST'&&!entries.length){toast('سجّل مجموعة وحدة على الأقل');return}
  const id=d.date+'_'+d.sid;
  await put('sessions',id,{date:d.date,sid:d.sid,day:d.day,entries,rpe:num(d.rpe),notes:d.notes.slice(0,1000),steps:num(d.steps),walk:num(d.walk),ck:d.ck,savedAt:Date.now()});
@@ -488,6 +503,8 @@ function doneSet(id){
  const[ix,j]=id.split('_').map(Number),inp=$('v_'+ix+'_'+j);if(!inp)return;
  if(!inp.value){inp.value=String(inp.placeholder).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));inp.dispatchEvent(new Event('input',{bubbles:true}))}
  const d=getDraft(),slot=inp.dataset.slot;d.ex[slot].sets[j].ok=true;saveDraft();
+ {const it0=item(SESS[d.sid].items[ix],st.settings.levels),v=parseFloat(inp.value),pb=bestOf(it0.key,it0.lad?it0.level:null,d.date),tb=Math.max(0,...d.ex[slot].sets.filter((x,k)=>k!==j&&x.ok).map(x=>parseFloat(x.v)||0));
+  if(pb&&v>pb.v&&v>tb){toast('🏆 رقم قياسي جديد! '+ar(v)+' '+unitAr(it0.u)+' (كان '+ar(pb.v)+')');try{navigator.vibrate?.([80,60,80,60,200])}catch{}}}
  document.querySelector(`[data-done="${id}"]`)?.classList.add('on');
  stopTimer(true);
  const it=item(SESS[d.sid].items[ix],st.settings.levels),rest=restOf(it);
@@ -758,11 +775,63 @@ V.library=()=>{
 };
 A.library=()=>{$('view').onclick=async e=>{const m=e.target.closest('[data-mo]');if(m)return goMotion(m.dataset.mo);const b=e.target.closest('[data-set]');if(!b)return;const lv={...st.settings.levels,[b.dataset.set]:+b.dataset.i};const d=getDraft();for(const s in d.ex)if(s.endsWith('_'+b.dataset.set))delete d.ex[s];saveDraft();await put('settings','s',{...st.settings,levels:lv});render()}};
 
+/* ---------- الأرقام القياسية ---------- */
+// best single set for an exercise (ladder step when level != null); excludeDate skips that day's sessions
+function bestOf(key,level,excludeDate){let b=null;for(const s of sessList()){if(s.date===excludeDate)continue;for(const e of s.entries||[]){if(e.key!==key||(level!=null&&e.level!==level))continue;for(const x of e.sets)if(x.v!=null&&(!b||x.v>b.v))b={v:x.v,date:s.date,w:e.w,level:e.level,u:e.u}}}return b}
+function prLine(it){const b=bestOf(it.key,it.lad?it.level:null);return b?`<p class="pr">🏆 أفضل رقم: <b>${ar(b.v)}</b> ${unitAr(it.u)}${b.w?' +'+ar(b.w)+' كجم':''} <span class="mute">(${ar(b.date)})</span></p>`:''}
+function prCard(){
+ const rows=[];
+ for(const[k,L]of Object.entries(LAD)){const h=hist(k,null);if(!h.length)continue;const top=Math.max(...h.map(e=>e.level??0)),st0=L.steps[top],b=bestOf(k,top);
+  rows.push(`<li><span class="n">${ar(top+1)}</span><div class="sp"><b>${esc(L.ar)}</b>: ${esc(st0.ar)}<div class="mute">أصعب خطوة وصلتها (${ar(top+1)} من ${ar(L.steps.length)})${b?` · أفضل مجموعة فيها: ${ar(b.v)} ${unitAr(st0.u)}`:''}</div></div></li>`)}
+ for(const[k,f]of Object.entries(FIX)){const b=bestOf(k,null);if(b)rows.push(`<li><span class="n">★</span><div class="sp"><b>${esc(f.ar)}</b><div class="mute">أفضل مجموعة: ${ar(b.v)} ${unitAr(f.u)}${b.w?' +'+ar(b.w)+' كجم':''} (${ar(b.date)})</div></div></li>`)}
+ return `<div class="card"><h3>🏆 أرقامك القياسية</h3>${rows.length?`<ol class="ladder prl">${rows.join('')}</ol>`:'<p class="mute">احفظ أول جلسة وتطلع أرقامك هنا. كل ما كسرت رقم، التطبيق ينبهك وقت التمرين.</p>'}</div>`}
+
+/* ---------- خريطة العضلات ---------- */
+// weekly sets per muscle: primary muscle = 1 per set, helper = 0.5 (same rule as the weekly plan)
+function musWeek(){const t={},from=new Date();from.setDate(from.getDate()-6);const f=ymd(from),seen=new Set();
+ const add=(key,n)=>{const m=MUS[key];if(!m||!n)return;m[0].forEach(x=>t[x]=(t[x]||0)+n);m[1].forEach(x=>t[x]=(t[x]||0)+n*0.5)};
+ for(const s of sessList()){if(s.date<f)continue;seen.add(s.date+'_'+s.sid);for(const e of s.entries||[])add(e.key,e.sets.filter(x=>x.v!=null).length)}
+ const d=getDraft();if(!seen.has(d.date+'_'+d.sid))for(const k in d.ex){const key=k.slice(k.indexOf('_')+1);add(key,d.ex[k].sets.filter(x=>x.ok).length)}
+ return t}
+function heatSvg(t,back){
+ const c=k=>{const v=t[k]||0;if(!v)return'var(--hm0)';const a=Math.min(1,v/10);return `color-mix(in srgb,var(--red) ${Math.round(25+a*75)}%,var(--hm0))`};
+ const E=(k,x,y,rx,ry,rot=0)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${x} ${y})" fill="${k?c(k):'var(--hmb)'}"${k?` data-m="${k}"`:''}><title>${k?M[k]+': '+ar(Math.round((t[k]||0)*2)/2)+' مجموعة':''}</title></ellipse>`;
+ let g='';
+ // neutral parts
+ g+=E(null,100,26,15,18)+E(null,100,48,8,8)+E(null,36,208,7,10)+E(null,164,208,7,10)+E(null,82,382,9,6)+E(null,118,382,9,6);
+ if(!back){
+  g+=E('shoulders',68,72,14,11,-20)+E('shoulders',132,72,14,11,20)+E('sidedelt',56,82,7,12,-10)+E('sidedelt',144,82,7,12,10);
+  g+=E('chest',84,90,17,13,8)+E('chest',116,90,17,13,-8);
+  g+=E('biceps',52,118,9,20,8)+E('biceps',148,118,9,20,-8);
+  g+=E('forearm',44,168,8,24,10)+E('forearm',156,168,8,24,-10);
+  g+=E('core',91,128,9,12)+E('core',109,128,9,12)+E('core',91,152,9,11)+E('core',109,152,9,11)+E('core',100,180,17,11)+E('core',74,140,6,20,8)+E('core',126,140,6,20,-8);
+  g+=E('quads',84,250,15,42,4)+E('quads',116,250,15,42,-4);
+  g+=E('calves',83,335,9,30,2)+E('calves',117,335,9,30,-2);
+ }else{
+  g+=E('traps',100,70,26,14)+E('traps',100,100,12,16);
+  g+=E('reardelt',66,78,13,10,-20)+E('reardelt',134,78,13,10,20);
+  g+=E('lats',80,122,15,30,14)+E('lats',120,122,15,30,-14);
+  g+=E('triceps',52,118,9,20,8)+E('triceps',148,118,9,20,-8);
+  g+=E('forearm',44,168,8,24,10)+E('forearm',156,168,8,24,-10);
+  g+=E('core',100,170,16,16);
+  g+=E('glutes',86,208,16,15)+E('glutes',114,208,16,15);
+  g+=E('hams',85,262,14,36,4)+E('hams',115,262,14,36,-4);
+  g+=E('calves',83,335,10,30,2)+E('calves',117,335,10,30,-2);
+ }
+ return `<svg viewBox="20 0 160 395" class="hm" role="img" aria-label="${back?'الجسم من ورا':'الجسم من قدام'}">${g}</svg>`}
+function heatCard(){const t=musWeek(),top=Object.entries(t).sort((a,b)=>b[1]-a[1]),low=Object.keys(M).filter(k=>!t[k]);
+ return `<div class="card"><h3>🔥 خريطة العضلات (آخر ٧ أيام)</h3><p class="mute" style="margin:4px 0 0">كل ما زاد الأحمر زادت مجموعاتك للعضلة. الأحمر الكامل = ١٠ مجموعات أو أكثر، وهو الحد المنصوح للتضخم (Schoenfeld 2017). المجموعة المساعدة تنحسب نص.</p>
+ <div class="hmw"><figure>${heatSvg(t,false)}<figcaption>قدام</figcaption></figure><figure>${heatSvg(t,true)}<figcaption>ورا</figcaption></figure></div>
+ <div class="hml"><span>٠</span><i></i><span>١٠+</span></div>
+ ${top.length?`<div class="row" style="gap:6px;margin-top:8px">${top.slice(0,6).map(([k,v])=>`<span class="chip ${v>=10?'p':'s'}">${M[k]} ${ar(Math.round(v*2)/2)}</span>`).join('')}</div>`:''}
+ ${low.length&&top.length?`<p class="mute" style="margin:8px 0 0">ما اشتغلت هالأسبوع: ${low.map(k=>M[k]).join('، ')}</p>`:''}</div>`}
+
 /* ---------- التقدم ---------- */
 V.progress=()=>{
  const L=sessList(),wk=L.filter(s=>(new Date()-pdate(s.date))<6048e5&&s.sid!=='REST').length;
  const lv=st.settings.levels;
  let h=`<h2>التقدم</h2><div class="grid2"><div class="zone"><div class="mute">جلسات تمرين آخر ٧ أيام</div><div class="big">${ar(wk)} <span class="mute">من ٥</span></div></div><div class="zone"><div class="mute">كل الجلسات المحفوظة</div><div class="big">${ar(L.length)}</div></div></div>`;
+ h+=heatCard()+prCard();
  h+=`<div class="grid2">`;
  for(const[k,F]of Object.entries(LAD)){const all=hist(k,null).slice(0,12).reverse();const cur=lv[k]??F.start;
   const tot=all.map(e=>e.sets.reduce((a,x)=>a+(x.v||0),0)),mx=Math.max(1,...tot);
@@ -771,7 +840,7 @@ V.progress=()=>{
  h+=`</div><h3 style="margin-top:20px">سجل الجلسات</h3>`;
  if(!L.length)h+='<p class="mute">احفظ أول جلسة من صفحة اليوم، وتطلع هنا.</p>';
  h+=L.slice(0,60).map(s=>`<details class="card"><summary>${ar(s.date)} · ${s.day!=null?'يوم '+ar(s.day+1)+': ':''}${esc(SESS[s.sid]?.ar||s.sid)}${s.rpe?` · صعوبة ${ar(s.rpe)}`:''}</summary>
- ${(s.entries||[]).map(e=>`<div><b>${esc(e.ar)}</b>: ${e.sets.map(x=>ar(x.v)+(x.r!=null?` <span class="mute">(راحة ${ar(x.r)}ث)</span>`:'')).join('، ')}</div>`).join('')}
+ ${(s.entries||[]).map(e=>`<div><b>${esc(e.ar)}</b>${e.w?` <span class="tag">+${ar(e.w)} كجم</span>`:''}: ${e.sets.map(x=>ar(x.v)+(x.r!=null?` <span class="mute">(راحة ${ar(x.r)}ث)</span>`:'')).join('، ')}${e.note?`<div class="mute">${esc(e.note)}</div>`:''}</div>`).join('')}
  ${s.steps?`<div class="mute">الخطوات: ${ar(s.steps)}</div>`:''}${s.walk?`<div class="mute">المشي: ${ar(s.walk)} د</div>`:''}${s.notes?`<p class="mute">${esc(s.notes)}</p>`:''}
  <button class="sm" data-del="${esc(s.id)}">احذف الجلسة</button></details>`).join('');
  return h;
