@@ -232,7 +232,7 @@ const restAr=s=>s>=60?(s%60?ar((s/60).toFixed(1))+' د':ar(s/60)+' د'):ar(s)+' 
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
 function weekIdx(d){const s=new Date(d);s.setDate(s.getDate()-s.getDay());return Math.floor((s-new Date(2024,0,7))/6048e5)}
 function sidFor(dstr){return WEEK[pdate(dstr).getDay()][1]}
-function item(it,lv){if(it.l){const L=LAD[it.l],i=Math.min(lv[it.l]??L.start,L.steps.length-1),st=L.steps[i];return{key:it.l,lad:it.l,level:i,...st,s:it.s||st.s,fam:L}}const F=FIX[it.f];return{key:it.f,...F,s:it.s||F.s}}
+function item(it,lv){if(it.l){const L=LAD[it.l],i=Math.min(lv[it.l]??L.start,L.steps.length-1),st=L.steps[i];return{key:it.l,lad:it.l,level:i,...st,s:it.s||st.s,fam:L,g:it.g}}const F=FIX[it.f];return{key:it.f,...F,s:it.s||F.s,g:it.g}}
 
 /* ---------- التخزين ---------- */
 const LS='cal_v1';
@@ -295,6 +295,7 @@ function ready(it){if(!it.lad)return false;const h=hist(it.key,it.level).slice(0
 /* ---------- العرض ---------- */
 const V={};
 function render(){
+ applyPlan();
  const r=(location.hash||'#today').slice(1);const k=V[r]?r:'today';
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+k));
  const v=$('view');v.onclick=v.oninput=v.onchange=null;v.innerHTML=V[k]();
@@ -308,7 +309,7 @@ V.today=()=>{
  const deload=deloadDue();
  let h=`<div class="zone"><div class="row"><div class="sp"><div class="mute">${WEEK[d.day][0]} · ${ar(d.date)}</div><h2 style="margin:2px 0">يوم ${ar(d.day+1)}: ${S.ar}</h2><div class="mute">${S.sub} · ${S.mins}</div></div></div>
  <div class="days scroll" role="group" aria-label="اختر رقم اليوم">${strip}</div></div>`;
- if(d.sid!=='REST')h+=`<p class="mute" style="margin:4px 0 0">الترتيب مقصود: المهارة أول، بعدها الأصعب، بعدها التمارين المساعدة، والبطن آخر شي. لا تغيّره.</p>`;
+ if(d.sid!=='REST'&&!S.custom)h+=`<p class="mute" style="margin:4px 0 0">الترتيب مقصود: المهارة أول، بعدها الأصعب، بعدها التمارين المساعدة، والبطن آخر شي. لا تغيّره.</p>`;
  if(deload)h+=`<div class="warn"><b>صار لك ${ar(deload)} أسابيع بدون تخفيف.</b> هذا الأسبوع سوّ نص المجموعات وخل الصعوبة نفسها. <button class="sm" id="dlbtn">سجّلت أسبوع تخفيف</button></div>`;
  if(d.sid==='REST'){
   h+=`<div class="card"><h3>المشي</h3><p class="mute">مشي بسرعة تقدر تسولف فيها (Zone 2). هدفك ٨ إلى ١٠ آلاف خطوة.</p><div class="fgrid"><div><label for="walk">دقائق المشي</label><input id="walk" inputmode="numeric" value="${esc(d.walk)}"></div><div><label for="steps">عدد الخطوات</label><input id="steps" inputmode="numeric" value="${esc(d.steps)}"></div></div></div>
@@ -321,7 +322,7 @@ V.today=()=>{
    while(ex.sets.length<it.s)ex.sets.push({v:'',r:''});
    const last=hist(it.key,it.lad?it.level:null)[0];
    const rd=ready(it);
-   h+=`<div class="card" id="c${ix}">${xtHtml(ix,it)}<div class="row"><div class="sp"><h3>${esc(it.ar)} <span class="en">(${esc(it.en)})</span></h3>
+   h+=`<div class="card" id="c${ix}">${xtHtml(ix,it)}<div class="row"><div class="sp"><h3>${it.g?`<span class="tag ss">🔗 سوبرسِت ${it.g}</span> `:''}${esc(it.ar)} <span class="en">(${esc(it.en)})</span></h3>
    <div><span class="tgt">${ar(it.s)} جولات × ${ar(it.lo)}–${ar(it.hi)} ${unitAr(it.u)}</span> · راحة ${restAr(it.rest)} · <span class="tag">RPE ${ar(it.rpe)}</span>${it.lad?` <span class="tag">خطوة ${ar(it.level+1)} من ${ar(it.fam.steps.length)}</span>`:''}</div></div></div>
    ${it.note?`<p class="mute" style="margin:6px 0 0">${esc(it.note)}</p>`:''}${it.why?`<p class="mute" style="margin:6px 0 0">${esc(it.why)}</p>`:''}
    ${last?`<p class="mute" style="margin:6px 0 0">آخر مرة (${ar(last.date)}): ${last.sets.map(x=>ar(x.v)).join('، ')}${last.w?' · +'+ar(last.w)+' كجم':''}</p>`:''}${prLine(it)}
@@ -377,8 +378,8 @@ async function saveSession(){
   if(sets.length)entries.push({key:it.key,level:it.lad?it.level:null,ar:it.ar,en:it.en,u:it.u,lo:it.lo,hi:it.hi,sets,w:num(ex.w)||null,note:(ex.note||'').slice(0,300)})});
  if(d.sid!=='REST'&&!entries.length){toast('سجّل مجموعة وحدة على الأقل');return}
  const id=d.date+'_'+d.sid;
- await put('sessions',id,{date:d.date,sid:d.sid,day:d.day,entries,rpe:num(d.rpe),notes:d.notes.slice(0,1000),steps:num(d.steps),walk:num(d.walk),ck:d.ck,savedAt:Date.now()});
- toast('انحفظت الجلسة');render();
+ await put('sessions',id,{name:S.ar,date:d.date,sid:d.sid,day:d.day,entries,rpe:num(d.rpe),notes:d.notes.slice(0,1000),steps:num(d.steps),walk:num(d.walk),ck:d.ck,savedAt:Date.now()});
+ toast('انحفظت الجلسة');render();checkBadges();
 }
 
 /* ---------- مؤقت الراحة ---------- */
@@ -409,6 +410,11 @@ function doneSet(id){
  document.querySelector(`[data-done="${id}"]`)?.classList.add('on');
  stopTimer(true);
  const it=item(SESS[d.sid].items[ix],st.settings.levels),rest=restOf(it);
+ {const items=SESS[d.sid].items,g=items[ix].g,go=k=>$('c'+k)?.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
+  if(g){const grp=items.map((r,k)=>r.g===g?k:-1).filter(k=>k>=0),pos=grp.indexOf(ix);
+   if(pos<grp.length-1){const nx=grp[pos+1];go(nx);toast('🔗 على طول: '+item(items[nx],st.settings.levels).ar+' بدون راحة');return}
+   const f0=grp[0];if($('v_'+f0+'_'+(j+1))){startTimer(id,rest,f0,it.key);go(f0);toast('ارتاح، وبعدها الجولة '+ar(j+2));return}
+   const nxi=grp[grp.length-1]+1;if($('c'+nxi)){startTimer(id,rest,nxi,it.key);go(nxi);toast('خلصت السوبرسِت. ارتاح وبعدها التمرين اللي بعده')}else toast('خلصت كل التمارين! احفظ جلسة اليوم');return}}
  if($('v_'+ix+'_'+(j+1))){startTimer(id,rest,ix,it.key);return}
  const nx=$('c'+(ix+1));
  if(nx){startTimer(id,rest,ix+1,it.key);nx.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});toast('خلصت '+it.ar+'. ارتاح وبعدها التمرين اللي بعده')}
@@ -606,7 +612,7 @@ const chips=(m)=>`<div class="row" style="gap:6px;margin-top:6px">${m[0].map(k=>
 function tgtHtml(key,open){const T=TGT[key];if(!T)return'';return `<details${open?' open':''}><summary>العضلات اللي يستهدفها${T.v?' + الفرق بين القبضات':''}</summary><p style="margin:4px 0">${T.t}</p>${MUS[key]?chips(MUS[key]):''}${T.v?`<ul style="margin-top:8px">${T.v.map(([a,b,c])=>`<li><b>${a}:</b> ${b} <span class="mute">[${c}]</span></li>`).join('')}</ul>`:''}</details>`}
 
 /* ---------- توزيع العضلات في الأسبوع ---------- */
-function weeklyMuscles(){const per={MA:1,MB:1,MC:1,CL:1,CLH:1},tot={};
+function weeklyMuscles(){const per={},tot={};WEEK.forEach(([,k])=>{if(k!=='REST'&&SESS[k])per[k]=(per[k]||0)+1});
  for(const[k,w]of Object.entries(per))for(const raw of SESS[k].items){const it=item(raw,st.settings.levels),m=MUS[it.key];if(!m)continue;m[0].forEach(x=>tot[x]=(tot[x]||0)+it.s*w);m[1].forEach(x=>tot[x]=(tot[x]||0)+it.s*w*0.5)}
  return Object.keys(M).map(k=>[k,Math.round((tot[k]||0)*2)/2]).sort((a,b)=>b[1]-a[1])}
 function muscleDist(){const W=weeklyMuscles(),mx=Math.max(20,...W.map(x=>x[1]));
@@ -645,6 +651,7 @@ V.program=()=>{
  <div class="scroll"><table><thead><tr><th>اليوم</th><th>الجلسة</th><th>التمارين (جولات × عدّات)</th></tr></thead><tbody>
  ${WEEK.map(([n,k],i)=>{const s=SESS[k];const ex=k==='REST'?'مشي + روتين الظهر العلوي':s.items.map(x=>{const it=item(x,st.settings.levels);return it.ar+' '+it.s+'×'+it.lo+'–'+it.hi+(it.u==='sec'?'ث':'')}).join('، ');return `<tr><td><b>يوم ${ar(i+1)}</b><div class="mute">${n}</div></td><td>${esc(s.ar)}</td><td class="mute">${esc(ex)}</td></tr>`}).join('')}
  </tbody></table></div>
+ ${planEditor()}
  <div class="grid2">
  <div class="zone"><h3>قاعدة الزيادة</h3><ul><li><b>التقدم المزدوج:</b> إذا كمّلت الحد الأعلى من العدّات في كل المجموعات وRPE ٨ أو أقل، جلستين ورا بعض، انتقل للخطوة اللي بعدها. التطبيق ينبهك.</li><li><b>RPE ٨</b> يعني تخلص المجموعة وباقي عندك عدّتين تقدر تسويها. لا توصل للفشل التام.</li><li>لا تضيف أكثر من مجموعة وحدة لكل عضلة في الأسبوع.</li><li><b>ترتيب التمارين:</b> المهارة (مثل الهاند ستاند) أول وانت فايق، بعدها التمارين الصعبة اللي تشغّل عضلات كثيرة، بعدها المساعدة، والبطن آخر شي. التمرين اللي يجي أول ياخذ عدّات وقوة أكثر (Simão 2012).</li></ul></div>
  <div class="zone"><h3>أسبوع التخفيف (Deload)</h3><ul><li>كل ٦ إلى ٨ أسابيع، أو إذا نزل أداؤك جلستين ورا بعض، أو حسيت بإرهاق في المفاصل.</li><li>تنص عدد المجموعات وتخلي الصعوبة نفسها.</li><li>التطبيق يذكّرك بعد ٦ أسابيع.</li></ul></div>
@@ -660,21 +667,146 @@ V.program=()=>{
 V.library=()=>{
  const lv=st.settings.levels;
  let h=`<h2>التمارين وسلالم التدرّج</h2><p class="mute">البرتقالي هي خطوتك الحالية. تقدر تغيّرها من هنا أو من صفحة اليوم.</p>`;
+ h+=libFilterUI();
  for(const[k,L]of Object.entries(LAD)){const cur=lv[k]??L.start;
-  h+=`<div class="card"><div class="row"><h3 class="sp">${esc(L.ar)} <span class="en">(${esc(L.en)})</span></h3></div>
+  h+=`<div class="card" ${lxAttr(k,L.ar+' '+L.en+' '+L.steps.map(x=>x.ar+' '+x.en).join(' '))}><div class="row"><h3 class="sp">${esc(L.ar)} <span class="en">(${esc(L.en)})</span></h3></div>
   <ol class="ladder">${L.steps.map((s,i)=>`<li class="${i===cur?'cur':i<cur?'done':''}"><span class="n">${ar(i+1)}</span><div class="sp"><b>${esc(s.ar)}</b> <span class="en">(${esc(s.en)})</span><div class="mute">${ar(s.s)} × ${ar(s.lo)}–${ar(s.hi)} ${unitAr(s.u)} · راحة ${restAr(s.rest)}${s.note?' · '+esc(s.note):''}</div><div class="mute">تنتقل لا سوّيت ${ar(s.s)} × ${ar(s.hi)} جلستين ورا بعض.</div></div><div class="row" style="flex:none;flex-direction:column;gap:4px"><button class="sm" data-mo="l:${k}:${i}">الحركة</button>${i!==cur?`<button class="sm" data-set="${k}" data-i="${i}">اختر</button>`:''}</div></li>`).join('')}</ol>
   ${tgtHtml(k)}
   <details><summary>الشرح والأخطاء</summary>${exHow({fam:L})}</details></div>`}
- h+=`<div class="card"><h3>تمارين ثابتة</h3>${Object.entries(FIX).map(([k,f])=>`<details><summary>${esc(f.ar)}&nbsp;<span class="en">(${esc(f.en)})</span></summary><p class="mute">${ar(f.s)} × ${ar(f.lo)}–${ar(f.hi)} ${unitAr(f.u)} · ${esc(f.why)}</p>${exHow(f)}${tgtHtml(k)}<button class="sm" data-mo="f:${k}">الحركة</button></details>`).join('')}</div>`;
+ h+=`<div class="card" id="fixcard"><h3>تمارين ثابتة</h3>${Object.entries(FIX).map(([k,f])=>`<details ${lxAttr(k,f.ar+' '+f.en)}><summary>${esc(f.ar)}&nbsp;<span class="en">(${esc(f.en)})</span></summary><p class="mute">${ar(f.s)} × ${ar(f.lo)}–${ar(f.hi)} ${unitAr(f.u)} · ${esc(f.why)}</p>${exHow(f)}${tgtHtml(k)}<button class="sm" data-mo="f:${k}">الحركة</button></details>`).join('')}</div>`;
  const pl=st.settings.levels,ok=(pl.pull??2)>=6&&(pl.dip??1)>=5;
- h+=`<div class="card"><h3>${esc(FLAG.ar)} <span class="en">(${esc(FLAG.en)})</span> <span class="tag acc">هدف طويل المدى</span></h3>
+ h+=`<div class="card" id="flagcard"><h3>${esc(FLAG.ar)} <span class="en">(${esc(FLAG.en)})</span> <span class="tag acc">هدف طويل المدى</span></h3>
  <div class="warn" style="margin-top:8px">مهارة متقدمة فيها ضغط عالي على الكتف والكوع والأوتار. الأوتار تتكيّف أبطأ من العضل، فلا تبدأها قبل الشروط ولا تقفز خطوات.</div>
  <p><b>الشروط:</b></p><ul>${FLAG.pre.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
  <p><b>الخطوات:</b></p><ol class="ladder">${FLAG.steps.map((s,i)=>`<li><span class="n">${ar(i+1)}</span><div>${esc(s)}</div></li>`).join('')}</ol>
  <p class="mute">${ok?'وصلت آخر خطوات العقلة والمتوازي. تأكد من البلانك الجانبي والعمود قبل تبدأ.':'مقفل لين توصل آخر خطوة في سلّم العقلة والمتوازي.'}</p></div>`;
  return h;
 };
-A.library=()=>{$('view').onclick=async e=>{const m=e.target.closest('[data-mo]');if(m)return goMotion(m.dataset.mo);const b=e.target.closest('[data-set]');if(!b)return;const lv={...st.settings.levels,[b.dataset.set]:+b.dataset.i};const d=getDraft();for(const s in d.ex)if(s.endsWith('_'+b.dataset.set))delete d.ex[s];saveDraft();await put('settings','s',{...st.settings,levels:lv});render()}};
+A._lib0=()=>{$('view').onclick=async e=>{const m=e.target.closest('[data-mo]');if(m)return goMotion(m.dataset.mo);const b=e.target.closest('[data-set]');if(!b)return;const lv={...st.settings.levels,[b.dataset.set]:+b.dataset.i};const d=getDraft();for(const s in d.ex)if(s.endsWith('_'+b.dataset.set))delete d.ex[s];saveDraft();await put('settings','s',{...st.settings,levels:lv});render()}};
+
+
+/* ---------- خطتك: الجدول والجلسات الخاصة ---------- */
+const WEEK0=WEEK.map(x=>x[1]);
+function applyPlan(){for(const k in SESS)if(k.startsWith('U_'))delete SESS[k];const C=st.settings.custom||{};
+ for(const id in C){const c=C[id];if(c&&Array.isArray(c.items))SESS['U_'+id]={ar:c.ar,sub:'جلسة خاصة · '+c.items.length+' تمارين',mins:'',items:c.items,custom:1}}
+ const w=st.settings.week;WEEK.forEach((x,i)=>{const k=w?.[i];x[1]=k&&SESS[k]?k:WEEK0[i]})}
+const planN=()=>WEEK.filter(x=>x[1]!=='REST').length;
+function planEditor(){const keys=Object.keys(SESS),C=st.settings.custom||{};
+ const opt=s=>keys.map(k=>`<option value="${k}"${k===s?' selected':''}>${esc(SESS[k].ar)}${SESS[k].custom?' ★':''}</option>`).join('');
+ return `<div class="card"><h3>✏️ عدّل جدولك</h3><p class="mute" style="margin:4px 0 8px">اختر لكل يوم جلسة من البرنامج أو من جلساتك الخاصة (★).</p>
+ <div class="wk">${WEEK.map(([n,k],i)=>`<label for="wk${i}">يوم ${ar(i+1)} <span class="mute">${n}</span></label><select id="wk${i}" data-wk="${i}">${opt(k)}</select>`).join('')}</div>
+ ${st.settings.week?'<button class="sm" id="wkreset" style="margin-top:10px">رجّع الجدول الأصلي</button>':''}</div>
+ <div class="card"><div class="row"><h3 class="sp">🛠️ جلساتي الخاصة</h3><button class="sm acc" data-bnew="1">+ جلسة جديدة</button></div>
+ ${Object.keys(C).length?Object.entries(C).map(([id,c])=>`<div class="brow"><div class="sp"><b>${esc(c.ar)}</b><div class="mute">${c.items.map(r=>esc(item(r,st.settings.levels).ar)+(r.g?' 🔗'+r.g:'')).join('، ')}</div></div><button class="sm" data-bedit="${id}">تعديل</button></div>`).join(''):'<p class="mute">ما عندك جلسات خاصة. اضغط «جلسة جديدة» وابنِ جلستك بالتمارين اللي تبيها، وتقدر تسوي سوبرسِت.</p>'}</div>`}
+A.program=()=>{const v=$('view');
+ v.onchange=async e=>{const t=e.target;if(t.dataset.wk==null)return;const w=WEEK.map(x=>x[1]);w[+t.dataset.wk]=t.value;await put('settings','s',{...st.settings,week:w});toast('تحدّث جدولك');render()};
+ v.onclick=async e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.id==='wkreset'){const o={...st.settings};delete o.week;await put('settings','s',o);toast('رجع الجدول الأصلي');render()}
+  else if(t.dataset.bnew){bEdit={id:null,ar:'',items:[]};location.hash='build'}
+  else if(t.dataset.bedit){const c=st.settings.custom[t.dataset.bedit];bEdit={id:t.dataset.bedit,ar:c.ar,items:c.items.map(r=>({...r}))};location.hash='build'}}};
+
+/* ---------- باني الجلسات ---------- */
+let bEdit=null;
+function exOpts(){return `<optgroup label="سلالم التدرّج (تتبع خطوتك)">${Object.entries(LAD).map(([k,L])=>`<option value="l:${k}">${L.ar} (${L.en})</option>`).join('')}</optgroup><optgroup label="تمارين ثابتة">${Object.entries(FIX).map(([k,f])=>`<option value="f:${k}">${f.ar} (${f.en})</option>`).join('')}</optgroup>`}
+V.build=()=>{if(!bEdit)bEdit={id:null,ar:'',items:[]};const b=bEdit,lv=st.settings.levels;
+ const rows=b.items.map((r,i)=>{const it=item(r,lv);return `<div class="brow${r.g?' g'+r.g:''}"><span class="bi">${ar(i+1)}</span><div class="sp"><b>${esc(r.l?LAD[r.l].ar:it.ar)}</b><div class="mute">${r.l?'خطوتك: '+esc(it.ar)+' · ':''}${ar(it.lo)}–${ar(it.hi)} ${unitAr(it.u)}</div></div>
+  <div class="bctl"><button class="sm" data-bs="${i}" data-d="-1" aria-label="مجموعات أقل">−</button><b>${ar(r.s||it.s)}×</b><button class="sm" data-bs="${i}" data-d="1" aria-label="مجموعات أكثر">+</button>
+  <select data-bg="${i}" aria-label="سوبرسِت"><option value="">عادي</option>${['A','B','C','D'].map(g=>`<option value="${g}"${r.g===g?' selected':''}>🔗 ${g}</option>`).join('')}</select>
+  <button class="sm" data-bm="${i}" data-d="-1" aria-label="فوق" ${i?'':'disabled'}>↑</button><button class="sm" data-bm="${i}" data-d="1" aria-label="تحت" ${i<b.items.length-1?'':'disabled'}>↓</button><button class="sm" data-bx="${i}" aria-label="احذف التمرين">✕</button></div></div>`}).join('');
+ return `<h2>${b.id?'تعديل الجلسة':'جلسة جديدة'}</h2><div class="card"><label class="mute" for="bn">اسم الجلسة</label><input id="bn" maxlength="40" placeholder="مثال: سحب + بطن" value="${esc(b.ar)}">
+ <div class="blist">${rows||'<p class="mute">أضف أول تمرين من تحت.</p>'}</div>
+ <div class="row" style="margin-top:10px"><select id="badd" style="flex:1" aria-label="اختر تمرين">${exOpts()}</select><button id="baddb">+ أضف</button></div>
+ <p class="mute">🔗 <b>سوبرسِت:</b> اعطِ تمرينين أو أكثر ورا بعض نفس الحرف. تسوي مجموعة من الأول، وبعدها الثاني على طول بدون راحة، وبعدها ترتاح وترجع للأول. زر ✓ يمشيك عليها.</p>
+ <div class="row"><button class="pri" id="bsave">احفظ الجلسة</button><span class="sp"></span><button id="bcancel">إلغاء</button>${b.id?'<button id="bdel">احذف</button>':''}</div></div>`};
+A.build=()=>{const b=bEdit,v=$('view');$('bn').oninput=e=>b.ar=e.target.value;
+ v.onchange=e=>{const t=e.target;if(t.dataset.bg==null)return;const r=b.items[+t.dataset.bg];if(t.value)r.g=t.value;else delete r.g;render()};
+ v.onclick=async e=>{const t=e.target.closest('button');if(!t)return;const lv=st.settings.levels;
+  if(t.id==='baddb'){const[ty,k]=$('badd').value.split(':');const r=ty==='l'?{l:k}:{f:k};r.s=item(r,lv).s;b.items.push(r);render()}
+  else if(t.dataset.bs){const r=b.items[+t.dataset.bs];r.s=Math.max(1,Math.min(10,(r.s||item(r,lv).s)+(+t.dataset.d)));render()}
+  else if(t.dataset.bm){const i=+t.dataset.bm,j=i+(+t.dataset.d);[b.items[i],b.items[j]]=[b.items[j],b.items[i]];render()}
+  else if(t.dataset.bx){b.items.splice(+t.dataset.bx,1);render()}
+  else if(t.id==='bcancel'){bEdit=null;location.hash='program'}
+  else if(t.id==='bdel'){if(!confirm('تحذف هذي الجلسة؟'))return;const C={...(st.settings.custom||{})};delete C[b.id];const o={...st.settings,custom:C};if(o.week)o.week=o.week.map(x=>x==='U_'+b.id?'REST':x);await put('settings','s',o);bEdit=null;toast('انحذفت');location.hash='program'}
+  else if(t.id==='bsave'){const nm=b.ar.trim();if(!nm){toast('اكتب اسم الجلسة');$('bn').focus();return}if(!b.items.length){toast('أضف تمرين واحد على الأقل');return}
+   const id=b.id||Date.now().toString(36);await put('settings','s',{...st.settings,custom:{...(st.settings.custom||{}),[id]:{ar:nm,items:b.items.map(r=>({...r}))}}});bEdit=null;toast('انحفظت. اختر لها يوم من «عدّل جدولك»');location.hash='program'}}};
+
+/* ---------- بحث وفلترة المكتبة ---------- */
+const EQ={pull:'bar',dip:'dip',push:'floor',row:'bar',pike:'floor',legs:'floor',core:'floor',hs:'wall',facepull:'band',ytr:'floor',bandpull:'bar',revlunge:'floor',slglute:'floor',sideplank:'floor',kneeraise:'bar',nordic:'floor',calf:'floor',latraise:'band',deadhang:'bar'};
+const EQN={bar:'عقلة',dip:'متوازي',floor:'أرض',wall:'جدار',band:'مطاط'};
+const MK=['chest','lats','traps','shoulders','sidedelt','reardelt','biceps','triceps','forearm','core','quads','glutes','hams','calves'];
+const nrm=t=>String(t).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+let LF={q:'',m:'',e:''};
+const lxAttr=(k,txt)=>`data-lx="1" data-s="${esc(nrm(txt))}" data-m="${(MUS[k]||[[],[]]).flat().join(' ')}" data-e="${EQ[k]||''}"`;
+function libFilterUI(){return `<div class="lf"><input type="search" id="lq" placeholder="ابحث: عقلة، ضغط، Pull-up…" value="${esc(LF.q)}" aria-label="ابحث عن تمرين">
+ <div class="fch scroll" role="group" aria-label="العضلة">${['',...MK].map(k=>`<button class="chip2${LF.m===k?' on':''}" data-lm="${k}">${k?M[k]:'كل العضلات'}</button>`).join('')}</div>
+ <div class="fch scroll" role="group" aria-label="الأداة">${['',...Object.keys(EQN)].map(k=>`<button class="chip2${LF.e===k?' on':''}" data-le="${k}">${k?EQN[k]:'كل الأدوات'}</button>`).join('')}</div>
+ <div class="mute" id="lcount" aria-live="polite"></div></div>`}
+function libFilter(){const q=nrm(LF.q.trim()),on=!!(q||LF.m||LF.e);let n=0;
+ document.querySelectorAll('[data-lx]').forEach(el=>{const ok=(!q||el.dataset.s.includes(q))&&(!LF.m||el.dataset.m.split(' ').includes(LF.m))&&(!LF.e||el.dataset.e===LF.e);el.hidden=!ok;if(ok)n++;if(ok&&on&&el.tagName==='DETAILS')el.open=true});
+ const fc=$('fixcard');if(fc)fc.hidden=![...fc.querySelectorAll('[data-lx]')].some(x=>!x.hidden);const fl=$('flagcard');if(fl)fl.hidden=on;
+ $('lcount').textContent=on?(n?ar(n)+' نتيجة':'ما فيه نتائج. جرّب كلمة ثانية'):''}
+A.library=()=>{A._lib0();const v=$('view'),old=v.onclick;
+ v.onclick=e=>{const c=e.target.closest('[data-lm],[data-le]');if(c){if(c.dataset.lm!=null)LF.m=c.dataset.lm;else LF.e=c.dataset.le;c.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===c));libFilter();return}return old&&old(e)};
+ $('lq').oninput=e=>{LF.q=e.target.value;libFilter()};libFilter()};
+
+/* ---------- التقويم والاستمرارية والحجم ---------- */
+let pSub=(()=>{try{return localStorage.getItem(LS+'_ps')||'ov'}catch{return'ov'}})(),calOff=0;
+function byDate(){const by={};for(const s of sessList())(by[s.date]=by[s.date]||[]).push(s);return by}
+const trainedOn=(ds,by)=>(by[ds]||[]).some(s=>s.sid!=='REST');
+function streaks(){const L=sessList();if(!L.some(s=>s.sid!=='REST'))return{day:0,wk:0};const by=byDate(),first=L.reduce((a,s)=>s.date<a?s.date:a,L[0].date);
+ let day=0;for(let i=0;i<730;i++){const dt=new Date();dt.setDate(dt.getDate()-i);const ds=ymd(dt);if(ds<first)break;const ok=WEEK[dt.getDay()][1]==='REST'||trainedOn(ds,by);if(!ok){if(i===0)continue;break}day++}
+ const need=planN();let wk=0;const s0=new Date();s0.setDate(s0.getDate()-s0.getDay());
+ for(let w=0;w<104;w++){const a=new Date(s0);a.setDate(a.getDate()-7*w);let n=0;for(let k=0;k<7;k++){const x=new Date(a);x.setDate(x.getDate()+k);if(trainedOn(ymd(x),by))n++}if(n>=need)wk++;else if(w===0)continue;else break}
+ return{day,wk}}
+function calCard(){const now=new Date(),m=new Date(now.getFullYear(),now.getMonth()+calOff,1),y=m.getFullYear(),mo=m.getMonth(),nd=new Date(y,mo+1,0).getDate(),t=today(),by=byDate(),L=sessList(),first=L.length?L.reduce((a,s)=>s.date<a?s.date:a,L[0].date):t;
+ let cells='';for(let i=0;i<m.getDay();i++)cells+='<span></span>';
+ for(let d=1;d<=nd;d++){const ds=y+'-'+pad(mo+1)+'-'+pad(d),pl=WEEK[new Date(y,mo,d).getDay()][1],ss=by[ds]||[],tr=trainedOn(ds,by),rs=ss.some(s=>s.sid==='REST');
+  let c=tr?'tr':rs?'rs':pl!=='REST'&&ds<t&&ds>=first?'miss':pl!=='REST'&&ds>=t?'pl':'';if(ds===t)c+=' td';
+  const tl=tr?ss.filter(s=>s.sid!=='REST').map(s=>SESS[s.sid]?.ar||s.name||s.sid).join('، '):(pl==='REST'?'راحة':SESS[pl]?.ar||'');
+  cells+=`<span class="${c}" title="${esc(tl)}">${ar(d)}</span>`}
+ const mn=m.toLocaleDateString('ar-SA-u-ca-gregory-nu-arab',{month:'long',year:'numeric'});
+ return `<div class="card"><div class="row"><h3 class="sp">📅 ${mn}</h3><button class="sm" data-cal="-1" aria-label="الشهر السابق">→</button><button class="sm" data-cal="1" aria-label="الشهر التالي" ${calOff>=0?'disabled':''}>←</button></div>
+ <div class="cal"><i>ح</i><i>ن</i><i>ث</i><i>ر</i><i>خ</i><i>ج</i><i>س</i>${cells}</div>
+ <div class="calk"><span><i class="tr"></i>تمرين</span><span><i class="rs"></i>راحة نشطة</span><span><i class="miss"></i>فاتك</span><span><i class="pl"></i>جاي</span></div></div>`}
+function volCard(){const s0=new Date();s0.setDate(s0.getDate()-s0.getDay());const W=[],L=sessList();
+ for(let w=7;w>=0;w--){const a=new Date(s0);a.setDate(a.getDate()-7*w);const e=new Date(a);e.setDate(e.getDate()+7);const f=ymd(a),to=ymd(e);let reps=0,sec=0,sets=0;
+  for(const s of L){if(s.date<f||s.date>=to)continue;for(const x of s.entries||[]){const v=x.sets.reduce((p,q)=>p+(q.v||0),0);sets+=x.sets.length;if(x.u==='sec')sec+=v;else reps+=v}}W.push({f,reps,sec,sets})}
+ const mx=Math.max(1,...W.map(w=>w.reps)),cur=W[7],prev=W[6],ch=prev.reps?Math.round((cur.reps-prev.reps)/prev.reps*100):null;
+ return `<div class="card"><h3>📈 الحجم الأسبوعي</h3><div class="vst"><div><div class="mute">عدّات</div><div class="big">${ar(cur.reps)}</div></div><div><div class="mute">ثواني ثبات</div><div class="big">${ar(cur.sec)}</div></div><div><div class="mute">مجموعات</div><div class="big">${ar(cur.sets)}</div></div></div>
+ ${ch!=null?`<div class="mute">${ch>=0?'▲':'▼'} ${ar(Math.abs(ch))}٪ عدّات عن الأسبوع اللي قبله</div>`:''}
+ <div class="bars wide" role="img" aria-label="العدّات في آخر ٨ أسابيع">${W.map((w,i)=>`<div style="height:${w.reps/mx*100}%" class="${i===7?'last':''}" title="${w.f}: ${w.reps}"></div>`).join('')}</div><div class="mute">العدّات في آخر ٨ أسابيع، والأحمر هالأسبوع.</div></div>`}
+
+/* ---------- الأهداف والشارات ---------- */
+function bestIn(key,levels){let b=0;for(const s of sessList())for(const e of s.entries||[])if(e.key===key&&(!levels||levels.includes(e.level)))for(const x of e.sets)if((x.v||0)>b)b=x.v;return b}
+const lvFrom=(k,n)=>Array.from({length:LAD[k].steps.length-n},(_,i)=>n+i);
+const maxLv=k=>{let m=-1;for(const e of hist(k,null))if((e.level??-1)>m)m=e.level;return m};
+const GOALS=[
+ {ico:'🧗',n:'أول عقلة كاملة',f:()=>bestIn('pull',lvFrom('pull',4))>=1?{v:1,t:1,u:'✓'}:{v:Math.max(0,maxLv('pull')+1),t:5,u:'خطوات في السلّم'}},
+ {ico:'💪',n:'١٠ عقلات كاملة',f:()=>({v:bestIn('pull',lvFrom('pull',4)),t:10,u:'عقلة'})},
+ {ico:'🔱',n:'١٥ متوازي كامل',f:()=>({v:bestIn('dip',lvFrom('dip',3)),t:15,u:'متوازي'})},
+ {ico:'🫸',n:'٣٠ ضغطة متواصلة',f:()=>({v:bestIn('push',[0]),t:30,u:'ضغطة'})},
+ {ico:'🏹',n:'٥ ضغط آرتشر لكل جهة',f:()=>({v:bestIn('push',[3,4]),t:5,u:'عدّة'})},
+ {ico:'🤸',n:'هاند ستاند على الجدار ٣٠ ثانية',f:()=>({v:bestIn('hs',[2,3]),t:30,u:'ثانية'})},
+ {ico:'⚖️',n:'هاند ستاند حر ١٠ ثواني',f:()=>({v:bestIn('hs',[5]),t:10,u:'ثانية'})},
+ {ico:'🧱',n:'هولو بودي ٦٠ ثانية',f:()=>({v:bestIn('core',[2,3]),t:60,u:'ثانية'})},
+ {ico:'🦵',n:'٥ بستل على كرسي لكل رجل',f:()=>({v:bestIn('legs',[4]),t:5,u:'عدّة'})},
+ {ico:'📐',n:'بلانك جانبي ٦٠ ثانية',f:()=>({v:bestIn('sideplank'),t:60,u:'ثانية'})},
+ {ico:'🚩',n:'جاهز للهيومان فلاق',f:()=>{const p=Math.min(1,bestIn('pull',lvFrom('pull',4))/10)+Math.min(1,bestIn('dip',lvFrom('dip',3))/15)+Math.min(1,bestIn('sideplank')/60);return{v:Math.round(p/3*100),t:100,u:'٪ من الشروط'}}}];
+const BADGES=[
+ ['first','🔥','أول جلسة',c=>c.n>=1],['s10','💪','١٠ جلسات',c=>c.n>=10],['s25','⚡','٢٥ جلسة',c=>c.n>=25],['s50','🏅','٥٠ جلسة',c=>c.n>=50],['s100','👑','١٠٠ جلسة',c=>c.n>=100],
+ ['week','📅','أسبوع كامل على الجدول',c=>c.wk>=1],['wk4','🗓️','٤ أسابيع كاملة ورا بعض',c=>c.wk>=4],['d7','🔗','٧ أيام التزام',c=>c.day>=7],['d30','⛓️','٣٠ يوم التزام',c=>c.day>=30],
+ ['sets100','🎯','١٠٠ مجموعة',c=>c.sets>=100],['sets500','🚀','٥٠٠ مجموعة',c=>c.sets>=500],['reps1k','🔢','١٬٠٠٠ عدّة',c=>c.reps>=1000],['reps10k','💯','١٠٬٠٠٠ عدّة',c=>c.reps>=10000],
+ ['lvl','🪜','ترقّيت خطوة في سلّم',c=>c.lvl],['deload','🧘','أخذت أسبوع تخفيف',()=>!!st.settings.deloadAt],['body','📏','أول قياس جسم',()=>Object.keys(st.body).length>0],
+ ['goal1','🎖️','حققت أول هدف',c=>c.goals>=1],['goal5','🏆','حققت ٥ أهداف',c=>c.goals>=5]];
+function bctx(){const L=sessList();let sets=0,reps=0;for(const s of L)for(const e of s.entries||[]){sets+=e.sets.length;if(e.u!=='sec')reps+=e.sets.reduce((a,x)=>a+(x.v||0),0)}
+ return{n:L.filter(s=>s.sid!=='REST').length,sets,reps,...streaks(),lvl:Object.entries(LAD).some(([k,L0])=>maxLv(k)>L0.start),goals:GOALS.filter(g=>{const r=g.f();return r.v>=r.t}).length}}
+async function checkBadges(){const c=bctx(),got=BADGES.filter(b=>b[3](c)).map(b=>b[0]),had=st.settings.badges;
+ if(!Array.isArray(had)){await put('settings','s',{...st.settings,badges:got});if(got.length)setTimeout(()=>toast('🎉 فتحت '+(got.length===1?'شارة جديدة':ar(got.length)+(got.length<=10?' شارات':' شارة'))+'. شوفها في «التقدم»'),1400);return}
+ const nw=got.filter(x=>!had.includes(x));if(!nw.length)return;await put('settings','s',{...st.settings,badges:[...had,...nw]});
+ const b=BADGES.find(x=>x[0]===nw[0]);setTimeout(()=>{toast('🎉 شارة جديدة: '+b[1]+' '+b[2]+(nw.length>1?' (+'+ar(nw.length-1)+')':''));try{navigator.vibrate?.([60,40,60,40,240])}catch{}},1400)}
+function goalsCard(){return `<div class="card"><h3>🎯 أهدافك</h3><p class="mute" style="margin:4px 0 0">تتحدّث تلقائي من جلساتك المحفوظة.</p><div class="gls">${GOALS.map(g=>{const r=g.f(),p=Math.min(1,r.v/r.t),done=p>=1;
+ return `<div class="gl${done?' done':''}"><span class="gi">${done?'✅':g.ico}</span><div class="sp"><b>${g.n}</b><div class="gb"><i style="width:${p*100}%"></i></div><div class="mute">${done?'تحقق!':ar(r.v)+' / '+ar(r.t)+' '+r.u}</div></div></div>`}).join('')}</div></div>`}
+function badgesCard(){const c=bctx(),n=BADGES.filter(b=>b[3](c)).length;return `<div class="card"><h3>🏅 الشارات <span class="tag">${ar(n)} من ${ar(BADGES.length)}</span></h3><div class="bdg">${BADGES.map(([id,i,nm,f])=>{const ok=f(c);return `<div class="${ok?'on':''}"><span aria-hidden="true">${ok?i:'🔒'}</span><small>${nm}</small></div>`}).join('')}</div></div>`}
 
 /* ---------- الأرقام القياسية ---------- */
 // best single set for an exercise (ladder step when level != null); excludeDate skips that day's sessions
@@ -729,24 +861,29 @@ function heatCard(){const t=musWeek(),top=Object.entries(t).sort((a,b)=>b[1]-a[1
 
 /* ---------- التقدم ---------- */
 V.progress=()=>{
- const L=sessList(),wk=L.filter(s=>(new Date()-pdate(s.date))<6048e5&&s.sid!=='REST').length;
- const lv=st.settings.levels;
- let h=`<h2>التقدم</h2><div class="grid2"><div class="zone"><div class="mute">جلسات تمرين آخر ٧ أيام</div><div class="big">${ar(wk)} <span class="mute">من ٥</span></div></div><div class="zone"><div class="mute">كل الجلسات المحفوظة</div><div class="big">${ar(L.length)}</div></div></div>`;
- h+=heatCard()+prCard();
- h+=`<div class="grid2">`;
+ const L=sessList(),wk=L.filter(s=>(new Date()-pdate(s.date))<6048e5&&s.sid!=='REST').length,lv=st.settings.levels;
+ const T=[['ov','نظرة عامة'],['pr','الأرقام'],['goals','الإنجازات'],['log','السجل']];
+ let h=`<h2>التقدم</h2><div class="seg" role="tablist" aria-label="أقسام التقدم">${T.map(([k,n])=>`<button role="tab" data-ps="${k}" aria-selected="${pSub===k}">${n}</button>`).join('')}</div>`;
+ if(pSub==='ov'){const sk=streaks();
+  h+=`<div class="grid2 st4"><div class="zone"><div class="mute">تمارين آخر ٧ أيام</div><div class="big">${ar(wk)} <span class="mute">من ${ar(planN())}</span></div></div><div class="zone"><div class="mute">🔥 التزام بالجدول</div><div class="big">${ar(sk.day)} <span class="mute">يوم</span></div></div><div class="zone"><div class="mute">أسابيع كاملة ورا بعض</div><div class="big">${ar(sk.wk)}</div></div><div class="zone"><div class="mute">كل الجلسات</div><div class="big">${ar(L.length)}</div></div></div>`;
+  h+=calCard()+volCard()+heatCard()}
+ else if(pSub==='pr'){h+=prCard();h+=`<div class="grid2">`;
  for(const[k,F]of Object.entries(LAD)){const all=hist(k,null).slice(0,12).reverse();const cur=lv[k]??F.start;
   const tot=all.map(e=>e.sets.reduce((a,x)=>a+(x.v||0),0)),mx=Math.max(1,...tot);
   h+=`<div class="card"><h3>${esc(F.ar)}</h3><div class="mute">الخطوة الحالية: ${esc(F.steps[cur].ar)} (${ar(cur+1)} من ${ar(F.steps.length)})</div>
   ${all.length?`<div class="bars" role="img" aria-label="مجموع العدّات آخر الجلسات">${tot.map((t,i)=>`<div style="height:${t/mx*100}%" class="${i===tot.length-1?'last':''}" title="${esc(all[i].date)}: ${t}"></div>`).join('')}</div><div class="mute">مجموع ${all[0].u==='sec'?'الثواني':'العدّات'} في آخر ${ar(all.length)} جلسات. آخر جلسة: ${ar(tot[tot.length-1])}</div>`:'<p class="mute">ما فيه جلسات لين الحين.</p>'}</div>`}
- h+=`</div><h3 style="margin-top:20px">سجل الجلسات</h3>`;
+ h+=`</div>`;}
+ else if(pSub==='goals'){h+=goalsCard()+badgesCard()}
+ else{
  if(!L.length)h+='<p class="mute">احفظ أول جلسة من صفحة اليوم، وتطلع هنا.</p>';
- h+=L.slice(0,60).map(s=>`<details class="card"><summary>${ar(s.date)} · ${s.day!=null?'يوم '+ar(s.day+1)+': ':''}${esc(SESS[s.sid]?.ar||s.sid)}${s.rpe?` · صعوبة ${ar(s.rpe)}`:''}</summary>
+ h+=L.slice(0,60).map(s=>`<details class="card"><summary>${ar(s.date)} · ${s.day!=null?'يوم '+ar(s.day+1)+': ':''}${esc(SESS[s.sid]?.ar||s.name||s.sid)}${s.rpe?` · صعوبة ${ar(s.rpe)}`:''}</summary>
  ${(s.entries||[]).map(e=>`<div><b>${esc(e.ar)}</b>${e.w?` <span class="tag">+${ar(e.w)} كجم</span>`:''}: ${e.sets.map(x=>ar(x.v)+(x.r!=null?` <span class="mute">(راحة ${ar(x.r)}ث)</span>`:'')).join('، ')}${e.note?`<div class="mute">${esc(e.note)}</div>`:''}</div>`).join('')}
  ${s.steps?`<div class="mute">الخطوات: ${ar(s.steps)}</div>`:''}${s.walk?`<div class="mute">المشي: ${ar(s.walk)} د</div>`:''}${s.notes?`<p class="mute">${esc(s.notes)}</p>`:''}
  <button class="sm" data-del="${esc(s.id)}">احذف الجلسة</button></details>`).join('');
+}
  return h;
 };
-A.progress=()=>{$('view').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.c){await del('sessions',b.dataset.del);toast('انحذفت');render()}else{b.dataset.c=1;b.textContent='اضغط مرة ثانية للتأكيد';b.classList.add('acc')}}};
+A.progress=()=>{$('view').onclick=async e=>{const ps=e.target.closest('[data-ps]');if(ps){pSub=ps.dataset.ps;try{localStorage.setItem(LS+'_ps',pSub)}catch{}render();return}const cm=e.target.closest('[data-cal]');if(cm){calOff+=+cm.dataset.cal;render();return}const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.c){await del('sessions',b.dataset.del);toast('انحذفت');render()}else{b.dataset.c=1;b.textContent='اضغط مرة ثانية للتأكيد';b.classList.add('acc')}}};
 
 /* ---------- المقاسات ---------- */
 function bodyList(){return Object.entries(st.body).map(([id,b])=>({id,...b})).sort((a,b)=>a.date<b.date?1:-1)}
@@ -789,7 +926,7 @@ V.sources=()=>`<h2>المصادر</h2><p class="mute">كل قاعدة في ال�
  <div class="zone"><b>ملاحظة:</b> شروط الهيومان فلاق والجداول الزمنية مبنية على خبرة المدربين، مو على دراسات (Coaching experience). البرنامج ما يغني عن تقييم أخصائي إذا عندك ألم.</div>`;
 
 addEventListener('hashchange',()=>{window.scrollTo(0,0);render()});
-addEventListener('claude:export',e=>e.detail.setRows?.('#view',sessList().map(s=>({التاريخ:s.date,الجلسة:SESS[s.sid]?.ar||s.sid,التمارين:(s.entries||[]).map(x=>x.ar+': '+x.sets.map(y=>y.v).join(',')).join(' | ')}))));
+addEventListener('claude:export',e=>e.detail.setRows?.('#view',sessList().map(s=>({التاريخ:s.date,الجلسة:SESS[s.sid]?.ar||s.name||s.sid,التمارين:(s.entries||[]).map(x=>x.ar+': '+x.sets.map(y=>y.v).join(',')).join(' | ')}))));
 player($('hfig'),'pull',{mus:true});
 if(hot?.ready)hot.ready(d=>{if(d?.draft&&d.draft.date===today()){draft=d.draft;saveDraft()}render()});else render();
 }

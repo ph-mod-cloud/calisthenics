@@ -36,7 +36,7 @@ new_hdr=f'''<div class="top"><div class="wrap"><a class="brand" href="#today"><s
 </nav>'''
 s=s.replace(old_hdr,new_hdr)
 rep(" const r=(location.hash||'#today').slice(1);const k=V[r]?r:'today';",
-    " const r=(location.hash||'#today').slice(1);const k=V[r]?r:'today';document.body.dataset.r=k;\n {const L=sessList(),wk=L.filter(s=>(new Date()-pdate(s.date))<6048e5&&s.sid!=='REST').length;$('hstat').innerHTML=`<b style=\"color:#fff;font:900 18px Cairo\">${ar(wk)}/٥</b> جلسات هالأسبوع · ${ar(L.length)} جلسة محفوظة`}")
+    " const r=(location.hash||'#today').slice(1);const k=V[r]?r:'today';document.body.dataset.r=k;\n {const L=sessList(),wk=L.filter(s=>(new Date()-pdate(s.date))<6048e5&&s.sid!=='REST').length;$('hstat').innerHTML=`<b style=\"color:#fff;font:900 18px Cairo\">${ar(wk)}/${ar(planN())}</b> جلسات هالأسبوع · ${ar(L.length)} جلسة محفوظة`}")
 # backup
 rep("V.sources=()=>`<h2>المصادر</h2>",
  "V.sources=()=>`<h2>النسخة الاحتياطية</h2><div class=\"card\"><p style=\"margin:0\">بياناتك محفوظة في هذا الجهاز بس. صدّرها ملف واحفظه، وتقدر ترجّعها في أي جهاز.</p><div class=\"bk\"><button class=\"pri\" id=\"bkx\">صدّر بياناتي</button><label for=\"bki\">استورد ملف</label><input type=\"file\" id=\"bki\" accept=\"application/json,.json\"></div></div><h2 style=\"margin-top:26px\">المصادر</h2>")
