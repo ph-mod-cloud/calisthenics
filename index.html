@@ -310,7 +310,7 @@ hs:{ar:'الهاند ستاند',en:'Handstand',start:0,
  steps:[
  {ar:'بلانك على الجدار',en:'Wall plank',s:3,lo:20,hi:30,u:'sec',rest:90,rpe:'7',note:'رجولك على الجدار والجسم بوضع بلانك مائل، وقرّب يدينك من الجدار شوي شوي.'},
  {ar:'ثبات بايك على كرسي',en:'Box pike hold',s:3,lo:20,hi:30,u:'sec',rest:90,rpe:'7',note:'رجولك على كرسي والحوض فوق الكتف.'},
- {ar:'هاند ستاند وصدرك للجدار',en:'Chest-to-wall handstand',s:3,lo:20,hi:30,u:'sec',rest:120,rpe:'7',note:'امش برجولك على الجدار، وقرّب يدينك منه لين يصير صدرك مقابل الجدار.'},
+ {ar:'هاند ستاند وصدرك للجدار',en:'Chest-to-wall handstand',s:3,lo:20,hi:30,u:'sec',rest:90,rpe:'7',note:'امش برجولك على الجدار، وقرّب يدينك منه لين يصير صدرك مقابل الجدار.'},
  {ar:'هاند ستاند وصدرك للجدار',en:'Chest-to-wall handstand',s:3,lo:30,hi:45,u:'sec',rest:120,rpe:'7'},
  {ar:'لمس الكتف على الجدار',en:'Wall shoulder taps',s:3,lo:6,hi:10,u:'reps',rest:120,rpe:'7',note:'شيل يد وحدة والمس الكتف الثاني، وبعدين بدّل.'},
  {ar:'تمرين توازن حر',en:'Freestanding practice',s:5,lo:5,hi:15,u:'sec',rest:60,rpe:'6',note:'محاولات طلوع وتوازن بعيد عن الجدار. سجّل أطول ثبات في كل محاولة.'}]}
@@ -329,20 +329,20 @@ kneeraise:{ar:'رفع الركب على العقلة',en:'Hanging knee raises',s
 nordic:{ar:'نورديك سلبي',en:'Nordic hamstring curl negatives',s:3,lo:3,hi:6,u:'reps',rest:120,rpe:'8',how:['اركع على شي ناعم، وثبّت كعوبك تحت كنبة أو سرير أو خل أحد يمسكها.','الجسم خط مستقيم من الركبة للراس.','انزل لقدام أبطأ ما تقدر.','لا وصلت الأرض، صد بيدينك وادفع نفسك ترجع.'],why:'أقوى تمرين للفخذ الخلفي بوزن الجسم.'},
 calf:{ar:'رفع السمانة برجل وحدة',en:'Single-leg calf raises',s:4,lo:10,hi:15,u:'reps',rest:60,rpe:'8',how:['قف برجل وحدة على درجة، والكعب طالع برا.','نزّل الكعب لتحت لين تحس إطالة.','اطلع على أطراف أصابعك وثبّت ثانية فوق.'],why:'العدّات لكل رجل.'},
 latraise:{ar:'رفع جانبي بالمطاط',en:'Band lateral raises',s:3,lo:12,hi:20,u:'reps',rest:60,rpe:'8',how:['قف على طرف المطاط.','ارفع ذراعك للجنب لين مستوى الكتف، والكوع مثني شوي.','انزل ببطء.'],why:'للكتف الجانبي.'},
+deadbug:{ar:'ديد بق',en:'Dead bug',s:3,lo:8,hi:12,u:'reps',rest:60,rpe:'7',how:['انسدح على ظهرك، والذراعين لفوق والركب مثنية ٩٠ درجة.','ألصق أسفل الظهر بالأرض طول الوقت.','مد يد ورجل عكسها ببطء لين تقرب من الأرض، وارجع، وبدّل.'],why:'العدّات لكل جهة. يقوّي البطن بدون ما يثني العمود، ومناسب مع شد الظهر.'},
 deadhang:{ar:'تعليق ميت',en:'Dead hang',s:3,lo:30,hi:45,u:'sec',rest:60,rpe:'6',how:['علّق والذراع ممدودة.','خل الكتف نشيط شوي.'],why:'للكتف وقبضة اليد.'}
 };
-const WARM=['نط خفيف (Jumping jacks): دقيقتين','لف الأكتاف قدام وورا: ١٠ لكل جهة','تجهيز الرسغ (Wrist prep): دقيقة','سحب الكتف على العقلة: ٢×٨','فتح المطاط (Band pull-aparts): ١٥','سكوات: ١٠','قطة-جمل (Cat-cow): ٨'];
+const WARM=['نط خفيف (Jumping jacks): دقيقة','لف الأكتاف قدام وورا: ١٠ لكل جهة','تجهيز الرسغ (Wrist prep): ٤٥ ثانية','سحب الكتف على العقلة: ١×١٠','فتح المطاط (Band pull-aparts): ١٥','أول جولة من أول تمرين بنص الجهد'];
 const COOL=['إطالة الصدر على الباب: ٣٠ ثانية لكل جهة','إطالة مقدمة الحوض (Hip flexor stretch): ٣٠ ثانية لكل جهة','جلسة سكوات عميقة: ٦٠ ثانية','تنفس هادي: دقيقة'];
-const BACK=['تمديد الظهر العلوي على الأرض أو رول (Thoracic extension): ١٠','فتح الكتاب (Open books): ٨ لكل جهة','الانزلاق على الجدار (Wall slides): ٢×١٠','فتح المطاط: ٢×١٥','قطة-جمل: ١٠','إطالة الصدر على الباب: ٣٠ ثانية ×٢'];
+const BACK=['تمديد الظهر العلوي على الأرض أو رول (Thoracic extension): ١٠','فتح الكتاب (Open books): ٨ لكل جهة','الانزلاق على الجدار (Wall slides): ٢×١٠','فتح المطاط: ٢×١٥','رفع Y-T على البطن (Prone Y-T raises): ٢×١٠','قطة-جمل: ١٠','إطالة الصدر على الباب: ٣٠ ثانية ×٢'];
 const SESS={
-MA:{ar:'سحب',sub:'ظهر + بايسبس + كتف + بطن',mins:'٥٠–٦٠ دقيقة',items:[{l:'pull'},{l:'row'},{l:'pike'},{f:'latraise'},{f:'facepull'},{l:'core',s:2},{f:'sideplank',s:2}]},
-MB:{ar:'دفع',sub:'صدر + ترايسبس + كتف + بايسبس + بطن',mins:'٥٠–٦٠ دقيقة',items:[{l:'dip'},{l:'push'},{f:'bandpull'},{f:'latraise'},{f:'ytr'},{l:'core',s:2},{f:'sideplank',s:2}]},
-MC:{ar:'جسم علوي كامل',sub:'ظهر + صدر + ذراع + كتف خلفي + بطن',mins:'٥٠–٦٠ دقيقة',items:[{l:'pull',s:3},{l:'dip',s:3},{l:'row'},{l:'push'},{f:'latraise'},{f:'facepull'},{f:'kneeraise'},{l:'core',s:2}]},
-CL:{ar:'أرجل + بطن',sub:'فخذ أمامي وخلفي + مقعدة + سمانة + بطن',mins:'٥٠–٦٠ دقيقة',items:[{l:'legs'},{f:'nordic'},{f:'revlunge'},{f:'slglute'},{f:'calf'},{f:'kneeraise'},{l:'core'},{f:'sideplank'}]},
-CLH:{ar:'أرجل + بطن + هاند ستاند',sub:'رجل + بطن + تجهيز الهاند ستاند',mins:'٥٠–٦٠ دقيقة',items:[{l:'hs'},{l:'legs'},{f:'nordic'},{f:'revlunge'},{f:'calf'},{f:'kneeraise'},{l:'core'},{f:'sideplank'}]},
+UA:{ar:'علوي ١',sub:'هاند ستاند + ظهر وصدر + كتف + ساعد + بطن',mins:'٦٠–٧٥ دقيقة',items:[{l:'hs',s:3},{l:'pull',s:4},{l:'dip',s:4},{l:'row'},{l:'pike'},{f:'latraise',s:4},{f:'facepull',s:3},{f:'deadhang',s:3},{l:'core'}]},
+LA:{ar:'سفلي ١',sub:'فخذ أمامي وخلفي + مقعدة + سمانة + بطن',mins:'٤٥–٦٠ دقيقة',items:[{l:'legs',s:4},{f:'nordic'},{f:'slglute'},{f:'calf',s:5},{f:'latraise',s:2},{f:'kneeraise'},{f:'sideplank',s:2}]},
+UB:{ar:'علوي ٢',sub:'هاند ستاند + صدر وظهر + ذراع + كتف + بطن',mins:'٦٠–٧٥ دقيقة',items:[{l:'hs',s:3},{l:'dip',s:4},{l:'pull',s:3},{l:'push'},{l:'row'},{f:'bandpull'},{f:'latraise',s:4},{f:'facepull',s:3},{f:'deadhang',s:2},{f:'deadbug'}]},
+LB:{ar:'سفلي ٢ + هاند ستاند',sub:'مهارة + رجل + بطن',mins:'٥٠–٦٥ دقيقة',items:[{l:'hs',s:3},{l:'legs',s:4},{f:'revlunge'},{f:'nordic',s:2},{f:'calf',s:5},{f:'ytr',s:2},{l:'core'},{f:'deadbug',s:2}]},
 REST:{ar:'راحة نشطة',sub:'مشي + روتين الظهر العلوي',mins:'٢٠–٤٠ دقيقة (اختياري)',items:[]}
 };
-const WEEK=[['الأحد','MA'],['الاثنين','CL'],['الثلاثاء','MB'],['الأربعاء','REST'],['الخميس','MC'],['الجمعة','REST'],['السبت','CLH']];
+const WEEK=[['الجلسة ١','UA'],['الجلسة ٢','LA'],['الجلسة ٣','UB'],['الجلسة ٤','LB'],['راحة نشطة','REST']];
 const BODY=[['weight','الوزن','كجم'],['waist','الخصر (عند السرة)','سم'],['hips','الحوض (أعرض نقطة)','سم'],['chest','الصدر','سم'],['shoulders','الأكتاف','سم'],['neck','الرقبة','سم']];
 const PAIRS=[['arm','العضد (الذراع مشدودة)'],['forearm','الساعد'],['thigh','الفخذ'],['calf','السمانة']];
 const SRC=[
@@ -358,6 +358,7 @@ const SRC=[
 ['Dickie et al., J Electromyogr Kinesiol','2017','https://pubmed.ncbi.nlm.nih.gov/28011412/','Strong research (EMG)','عرض القبضة في العقلة ما غيّر تشغيل الظهر العريض كثير.'],
 ['Cogley et al., J Strength Cond Res','2005','https://www.proquest.com/docview/213066347','Strong research (EMG)','الضغط باليدين قريبة شغّل الترايسبس والصدر أكثر من العادي.'],
 ['van Dyk et al., Br J Sports Med','2019','https://bjsm.bmj.com/content/53/21/1362','Strong research (meta-analysis)','تمرين النورديك قلّل إصابات الفخذ الخلفي حوالي النص.'],
+['Refalo et al., Sports Medicine','2023','https://pubmed.ncbi.nlm.nih.gov/36334240/','Strong research (meta-analysis)','كل ما قربت الجولة من الفشل زاد بناء العضل، والقوة ما تحتاج الفشل.'],
 ['Simão et al., Sports Medicine','2012','https://pubmed.ncbi.nlm.nih.gov/22292516/','Strong research (مراجعة)','التمرين اللي يجي أول في الجلسة ياخذ عدّات وقوة أكثر، فالأهم والأصعب يكون أول.'],
 ['Steven Low, Overcoming Gravity (الطبعة الثانية)','2016','','Coaching experience','شروط المهارات المتقدمة وتكيّف الأوتار. ما رجعت للكتاب نفسه، فالمعلومة منه not verified.']
 ];
@@ -376,7 +377,9 @@ const unitAr=u=>u==='sec'?'ثانية':'عدّة';
 const restAr=s=>s>=60?(s%60?ar((s/60).toFixed(1))+' د':ar(s/60)+' د'):ar(s)+' ث';
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
 function weekIdx(d){const s=new Date(d);s.setDate(s.getDate()-s.getDay());return Math.floor((s-new Date(2024,0,7))/6048e5)}
-function sidFor(dstr){return WEEK[pdate(dstr).getDay()][1]}
+const TSL=()=>WEEK.map((x,i)=>i).filter(i=>WEEK[i][1]!=='REST');
+function nextSlot(){const R=TSL();if(!R.length)return WEEK.length-1;const last=sessList().find(x=>x.day!=null&&R.includes(x.day)&&WEEK[x.day][1]===x.sid);if(!last)return R[0];const pos=R.indexOf(last.day);if(last.date===today())return last.day;return R[(pos+1)%R.length]}
+function sidFor(){return WEEK[nextSlot()][1]}
 function item(it,lv){if(it.l){const L=LAD[it.l],i=Math.min(lv[it.l]??L.start,L.steps.length-1),st=L.steps[i];return{key:it.l,lad:it.l,level:i,...st,s:it.s||st.s,fam:L,g:it.g}}const F=FIX[it.f];return{key:it.f,...F,s:it.s||F.s,g:it.g}}
 
 /* ---------- التخزين ---------- */
@@ -424,10 +427,10 @@ function setSync(m){$('sync').textContent=m}
 
 /* ---------- المسودة (تمرين اليوم) ---------- */
 let draft=null;
-function newDraft(d,sid,day){return{date:d,sid,day:day??pdate(d).getDay(),ex:{},rpe:'',notes:'',steps:'',walk:'',ck:{}}}
+function newDraft(d,sid,day){return{date:d,sid,day:day??Math.max(0,WEEK.findIndex(w=>w[1]===sid)),ex:{},rpe:'',notes:'',steps:'',walk:'',ck:{}}}
 function getDraft(){
  if(!draft){try{draft=JSON.parse(localStorage.getItem(LS+'_draft')||'null')}catch{}}
- if(!draft||draft.date!==today()||draft.day==null||WEEK[draft.day][1]!==draft.sid)draft=newDraft(today(),sidFor(today()));
+ if(!draft||draft.date!==today()||draft.day==null||WEEK[draft.day][1]!==draft.sid){const di=nextSlot();draft=newDraft(today(),WEEK[di][1],di)}
  return draft}
 const saveDraft=()=>{try{localStorage.setItem(LS+'_draft',JSON.stringify(draft))}catch{}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({draft}));
@@ -451,25 +454,25 @@ const A={};
 
 V.today=()=>{
  const d=getDraft(),S=SESS[d.sid],lv=st.settings.levels;
- const strip=WEEK.map(([n,k],i)=>`<button class="day${i===d.day?' on':''}" data-day="${i}"><b>يوم ${ar(i+1)}</b><span>${SESS[k].ar}</span></button>`).join('');
+ const strip=WEEK.map(([n,k],i)=>`<button class="day${i===d.day?' on':''}" data-day="${i}"><b>${k==='REST'?'راحة':'جلسة '+ar(TSL().indexOf(i)+1)}</b><span>${SESS[k].ar}</span></button>`).join('');
  const deload=deloadDue();
- let h=`<div class="zone"><div class="row"><div class="sp"><div class="mute">${WEEK[d.day][0]} · ${ar(d.date)}</div><h2 style="margin:2px 0">يوم ${ar(d.day+1)}: ${S.ar}</h2><div class="mute">${S.sub} · ${S.mins}</div></div></div>
- <div class="days scroll" role="group" aria-label="اختر رقم اليوم">${strip}</div></div>`;
+ let h=`<div class="zone"><div class="row"><div class="sp"><div class="mute">${ar(d.date)} · التطبيق يختار لك الجلسة اللي عليها الدور</div><h2 style="margin:2px 0">${d.sid==='REST'?'':esc(WEEK[d.day][0])+': '}${S.ar}</h2><div class="mute">${S.sub} · ${S.mins}</div></div></div>
+ <div class="days scroll" role="group" aria-label="اختر الجلسة">${strip}</div>${d.sid!=='REST'&&S.items.length>4?`<label class="ck"><input type="checkbox" id="short"${d.short?' checked':''}> جلسة قصيرة (لا ضاق وقتك): أول ٤ تمارين بس</label>`:''}</div>`;
  if(d.sid!=='REST'&&!S.custom)h+=`<p class="mute" style="margin:4px 0 0">الترتيب مقصود: المهارة أول، بعدها الأصعب، بعدها التمارين المساعدة، والبطن آخر شي. لا تغيّره.</p>`;
  if(deload)h+=`<div class="warn"><b>صار لك ${ar(deload)} أسابيع بدون تخفيف.</b> هذا الأسبوع سوّ نص المجموعات وخل الصعوبة نفسها. <button class="sm" id="dlbtn">سجّلت أسبوع تخفيف</button></div>`;
  if(d.sid==='REST'){
   h+=`<div class="card"><h3>المشي</h3><p class="mute">مشي بسرعة تقدر تسولف فيها (Zone 2). هدفك ٨ إلى ١٠ آلاف خطوة.</p><div class="fgrid"><div><label for="walk">دقائق المشي</label><input id="walk" inputmode="numeric" value="${esc(d.walk)}"></div><div><label for="steps">عدد الخطوات</label><input id="steps" inputmode="numeric" value="${esc(d.steps)}"></div></div></div>
   <div class="card"><h3>روتين الظهر العلوي (١٠–١٥ د)</h3>${BACK.map((x,i)=>`<label class="ck"><input type="checkbox" id="bk${i}" data-ck="bk${i}"${d.ck['bk'+i]?' checked':''}>${esc(x)}</label>`).join('')}</div>`;
  }else{
-  h+=`<details class="card"><summary>الإحماء (٨ دقايق)</summary>${WARM.map((x,i)=>`<label class="ck"><input type="checkbox" id="wu${i}" data-ck="wu${i}"${d.ck['wu'+i]?' checked':''}>${esc(x)}</label>`).join('')}</details>`;
-  S.items.forEach((raw,ix)=>{
+  h+=`<details class="card"><summary>الإحماء (٥ دقايق)</summary>${WARM.map((x,i)=>`<label class="ck"><input type="checkbox" id="wu${i}" data-ck="wu${i}"${d.ck['wu'+i]?' checked':''}>${esc(x)}</label>`).join('')}</details>`;
+  (d.short?S.items.slice(0,4):S.items).forEach((raw,ix)=>{
    const it=item(raw,lv),slot=ix+'_'+it.key;
    const ex=d.ex[slot]||(d.ex[slot]={sets:Array.from({length:it.s},()=>({v:'',r:''}))});
    while(ex.sets.length<it.s)ex.sets.push({v:'',r:''});
    const last=hist(it.key,it.lad?it.level:null)[0];
    const rd=ready(it);
    h+=`<div class="card" id="c${ix}">${xtHtml(ix,it)}<div class="row"><div class="sp"><h3>${it.g?`<span class="tag ss">🔗 سوبرسِت ${it.g}</span> `:''}${esc(it.ar)} <span class="en">(${esc(it.en)})</span></h3>
-   <div><span class="tgt">${ar(it.s)} جولات × ${ar(it.lo)}–${ar(it.hi)} ${unitAr(it.u)}</span> · راحة ${restAr(it.rest)} · <span class="tag">RPE ${ar(it.rpe)}</span>${it.lad?` <span class="tag">خطوة ${ar(it.level+1)} من ${ar(it.fam.steps.length)}</span>`:''}</div></div></div>
+   <div><span class="tgt">${ar(it.s)} جولات × ${ar(it.lo)}–${ar(it.hi)} ${unitAr(it.u)}</span> · راحة ${restAr(it.rest)} · <span class="tag">RPE ${ar(it.rpe)}${it.rpe==='8'?'، آخر جولة ٩':''}</span>${it.lad?` <span class="tag">خطوة ${ar(it.level+1)} من ${ar(it.fam.steps.length)}</span>`:''}</div></div></div>
    ${it.note?`<p class="mute" style="margin:6px 0 0">${esc(it.note)}</p>`:''}${it.why?`<p class="mute" style="margin:6px 0 0">${esc(it.why)}</p>`:''}
    ${last?`<p class="mute" style="margin:6px 0 0">آخر مرة (${ar(last.date)}): ${last.sets.map(x=>ar(x.v)).join('، ')}${last.w?' · +'+ar(last.w)+' كجم':''}</p>`:''}${prLine(it)}
    ${rd?`<div class="okmsg">كمّلت الحد الأعلى جلستين ورا بعض. جاهز للخطوة اللي بعدها. <button class="sm acc" data-up="${it.lad}">انتقل للخطوة التالية</button></div>`:''}
@@ -480,7 +483,7 @@ V.today=()=>{
    <div class="row" style="margin-top:8px"><button class="sm" data-add="${slot}">+ مجموعة</button>${it.lad?`<span class="sp"></span><button class="sm" data-down="${it.lad}" ${it.level?'':'disabled'}>خطوة أسهل</button><button class="sm" data-up="${it.lad}" ${it.level<it.fam.steps.length-1?'':'disabled'}>خطوة أصعب</button>`:''}</div>
    ${tgtHtml(it.key)}<details><summary>شرح التمرين</summary>${exHow(it)}</details><button class="sm" data-mo="${it.lad?'l:'+it.lad+':'+it.level:'f:'+it.key}">شوف الحركة بالمجسم</button></div>`;
   });
-  h+=`<details class="card"><summary>التبريد (٥ دقايق)</summary>${COOL.map((x,i)=>`<label class="ck"><input type="checkbox" id="cd${i}" data-ck="cd${i}"${d.ck['cd'+i]?' checked':''}>${esc(x)}</label>`).join('')}</details>`;
+  h+=`<details class="card"><summary>التبريد (٣ دقايق، اختياري)</summary>${COOL.map((x,i)=>`<label class="ck"><input type="checkbox" id="cd${i}" data-ck="cd${i}"${d.ck['cd'+i]?' checked':''}>${esc(x)}</label>`).join('')}</details>`;
   h+=`<div class="card"><div class="fgrid"><div><label for="srpe">صعوبة الجلسة كاملة (١–١٠)</label><input id="srpe" inputmode="numeric" value="${esc(d.rpe)}"></div><div><label for="steps">خطوات اليوم</label><input id="steps" inputmode="numeric" value="${esc(d.steps)}"></div></div></div>`;
  }
  h+=`<div class="card"><label class="mute" for="notes">ملاحظات (ألم، نوم، شعور)</label><textarea id="notes" rows="2">${esc(d.notes)}</textarea>
@@ -497,6 +500,7 @@ A.today=()=>{
   if(t.dataset.x){d.ex[t.dataset.slot][t.dataset.x]=t.dataset.x==='w'?t.value.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace('٫','.'):t.value}
   else if(t.dataset.slot){d.ex[t.dataset.slot].sets[+t.dataset.j][t.dataset.f]=t.value.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));}
   else if(t.dataset.ck)d.ck[t.dataset.ck]=t.checked;
+  else if(t.id==='short'){d.short=t.checked;saveDraft();return render()}
   else if(t.id==='notes')d.notes=t.value;else if(t.id==='srpe')d.rpe=t.value;else if(t.id==='steps')d.steps=t.value;else if(t.id==='walk')d.walk=t.value;
   saveDraft()};
  v.onchange=e=>v.oninput(e);
@@ -664,6 +668,9 @@ bridge:{f:1,pr:{},fr:[BRB,BRT,BRT,BRB],tm:[1,0.8,1,0.5],cap:['ارفع الحو�
 };
 const LADA={pull:['hang','scap','pullneg','pull','pull','pull','pull'],dip:['dsupport','dipneg','dip','dip','dip','dip'],push:['push','decline','push','push','pseudo'],row:['row','row','row','row'],pike:['pike','pike'],legs:['squat','split','bulg','shrimp','pistol'],core:['tuck','oneleg','hollow','hollow','rocks'],hs:['wallp','pikebox','c2w','c2w','taps','free']};
 const FIXA={facepull:'facepull',ytr:'ytr',bandpull:'pull',revlunge:'lunge',slglute:'bridge',sideplank:'side',kneeraise:'knee',deadhang:'hang'};
+{const DB={p:[140,FL-12],t:90,hn:{a:[180,180]},fn:{a:[180,-90]}};
+ AN.deadbug={f:-1,pr:{},fr:[DB,{...DB,hn:{a:[100,100]},hf:{a:[180,180]},ff:{a:[-95,-95]}},{...DB,hn:{a:[100,100]},hf:{a:[180,180]},ff:{a:[-95,-95]}},DB],tm:[1.2,0.5,1.2,0.5],cap:['مد يد ورجل ببطء','أسفل الظهر لاصق','ارجع','بدّل الجهة'],m:[['core'],[]]};
+ FIXA.deadbug='deadbug';}
 const animKey=k=>{const[a,b,c]=k.split(':');return a==='l'?LADA[b]?.[+c]:FIXA[b]};
 const ease=u=>0.5-0.5*Math.cos(Math.PI*u);
 function poseAt(A,tsec){const tot=A.tm.reduce((a,b)=>a+b,0);let t=((tsec%tot)+tot)%tot,i=0;while(t>A.tm[i]){t-=A.tm[i];i++}const n=A.fr.length;return{P:lerpV(A.fr[i],A.fr[(i+1)%n],ease(t/A.tm[i])),i}}
@@ -754,6 +761,7 @@ calf:{t:'السمانة. الرجل وحدة تعطي حِمل كافي بدون
 latraise:{t:'الكتف الجانبي، وهو اللي يعطي عرض للكتف.'}
 };
 const MUS={pull:[['lats','biceps'],['traps','forearm','core']],dip:[['chest','triceps'],['shoulders']],push:[['chest','triceps'],['shoulders','core']],row:[['lats','traps'],['biceps','reardelt']],pike:[['shoulders','triceps'],[]],legs:[['quads','glutes'],['hams','core']],core:[['core'],[]],hs:[['shoulders'],['triceps','core']],facepull:[['reardelt','traps'],[]],ytr:[['traps'],['reardelt']],bandpull:[['biceps','lats'],['forearm']],revlunge:[['quads','glutes'],['hams']],slglute:[['glutes','hams'],[]],sideplank:[['core'],['glutes']],kneeraise:[['core'],['forearm']],deadhang:[['forearm'],['lats']],nordic:[['hams'],['glutes']],calf:[['calves'],[]],latraise:[['sidedelt'],['traps']]};
+TGT.deadbug={t:'البطن العميقة والجذع، ويعلّمك تثبّت الظهر (Anti-extension) بدون ثني العمود.'};MUS.deadbug=[['core'],[]];
 const chips=(m)=>`<div class="row" style="gap:6px;margin-top:6px">${m[0].map(k=>`<span class="chip p">${M[k]}</span>`).join('')}${m[1].map(k=>`<span class="chip s">${M[k]}</span>`).join('')}</div>`;
 function tgtHtml(key,open){const T=TGT[key];if(!T)return'';return `<details${open?' open':''}><summary>العضلات اللي يستهدفها${T.v?' + الفرق بين القبضات':''}</summary><p style="margin:4px 0">${T.t}</p>${MUS[key]?chips(MUS[key]):''}${T.v?`<ul style="margin-top:8px">${T.v.map(([a,b,c])=>`<li><b>${a}:</b> ${b} <span class="mute">[${c}]</span></li>`).join('')}</ul>`:''}</details>`}
 
@@ -795,7 +803,7 @@ V.program=()=>{
  const prot=w?`${ar(Math.round(w*1.6))}–${ar(Math.round(w*2.2))} جم يومياً (على وزنك ${ar(w)} كجم)`:'١٫٦–٢٫٢ جم لكل كيلو من وزنك يومياً';
  return `<h2>البرنامج الأسبوعي</h2>
  <div class="scroll"><table><thead><tr><th>اليوم</th><th>الجلسة</th><th>التمارين (جولات × عدّات)</th></tr></thead><tbody>
- ${WEEK.map(([n,k],i)=>{const s=SESS[k];const ex=k==='REST'?'مشي + روتين الظهر العلوي':s.items.map(x=>{const it=item(x,st.settings.levels);return it.ar+' '+it.s+'×'+it.lo+'–'+it.hi+(it.u==='sec'?'ث':'')}).join('، ');return `<tr><td><b>يوم ${ar(i+1)}</b><div class="mute">${n}</div></td><td>${esc(s.ar)}</td><td class="mute">${esc(ex)}</td></tr>`}).join('')}
+ ${WEEK.map(([n,k],i)=>{const s=SESS[k];const ex=k==='REST'?'مشي + روتين الظهر العلوي':s.items.map(x=>{const it=item(x,st.settings.levels);return it.ar+' '+it.s+'×'+it.lo+'–'+it.hi+(it.u==='sec'?'ث':'')}).join('، ');return `<tr><td><b>${n}</b></td><td>${esc(s.ar)}</td><td class="mute">${esc(ex)}</td></tr>`}).join('')}
  </tbody></table></div>
  ${planEditor()}
  <div class="grid2">
@@ -835,12 +843,12 @@ A._lib0=()=>{$('view').onclick=async e=>{const m=e.target.closest('[data-mo]');i
 const WEEK0=WEEK.map(x=>x[1]);
 function applyPlan(){for(const k in SESS)if(k.startsWith('U_'))delete SESS[k];const C=st.settings.custom||{};
  for(const id in C){const c=C[id];if(c&&Array.isArray(c.items))SESS['U_'+id]={ar:c.ar,sub:'جلسة خاصة · '+c.items.length+' تمارين',mins:'',items:c.items,custom:1}}
- const w=st.settings.week;WEEK.forEach((x,i)=>{const k=w?.[i];x[1]=k&&SESS[k]?k:WEEK0[i]})}
+ const w=st.settings.week?.length===WEEK.length?st.settings.week:null;WEEK.forEach((x,i)=>{const k=w?.[i];x[1]=k&&SESS[k]?k:WEEK0[i]})}
 const planN=()=>WEEK.filter(x=>x[1]!=='REST').length;
 function planEditor(){const keys=Object.keys(SESS),C=st.settings.custom||{};
  const opt=s=>keys.map(k=>`<option value="${k}"${k===s?' selected':''}>${esc(SESS[k].ar)}${SESS[k].custom?' ★':''}</option>`).join('');
  return `<div class="card"><h3>✏️ عدّل جدولك</h3><p class="mute" style="margin:4px 0 8px">اختر لكل يوم جلسة من البرنامج أو من جلساتك الخاصة (★).</p>
- <div class="wk">${WEEK.map(([n,k],i)=>`<label for="wk${i}">يوم ${ar(i+1)} <span class="mute">${n}</span></label><select id="wk${i}" data-wk="${i}">${opt(k)}</select>`).join('')}</div>
+ <div class="wk">${WEEK.map(([n,k],i)=>`<label for="wk${i}">${n}</label><select id="wk${i}" data-wk="${i}">${opt(k)}</select>`).join('')}</div>
  ${st.settings.week?'<button class="sm" id="wkreset" style="margin-top:10px">رجّع الجدول الأصلي</button>':''}</div>
  <div class="card"><div class="row"><h3 class="sp">🛠️ جلساتي الخاصة</h3><button class="sm acc" data-bnew="1">+ جلسة جديدة</button></div>
  ${Object.keys(C).length?Object.entries(C).map(([id,c])=>`<div class="brow"><div class="sp"><b>${esc(c.ar)}</b><div class="mute">${c.items.map(r=>esc(item(r,st.settings.levels).ar)+(r.g?' 🔗'+r.g:'')).join('، ')}</div></div><button class="sm" data-bedit="${id}">تعديل</button></div>`).join(''):'<p class="mute">ما عندك جلسات خاصة. اضغط «جلسة جديدة» وابنِ جلستك بالتمارين اللي تبيها، وتقدر تسوي سوبرسِت.</p>'}</div>`}
@@ -877,7 +885,7 @@ A.build=()=>{const b=bEdit,v=$('view');$('bn').oninput=e=>b.ar=e.target.value;
    const id=b.id||Date.now().toString(36);await put('settings','s',{...st.settings,custom:{...(st.settings.custom||{}),[id]:{ar:nm,items:b.items.map(r=>({...r}))}}});bEdit=null;toast('انحفظت. اختر لها يوم من «عدّل جدولك»');location.hash='program'}}};
 
 /* ---------- بحث وفلترة المكتبة ---------- */
-const EQ={pull:'bar',dip:'dip',push:'floor',row:'bar',pike:'floor',legs:'floor',core:'floor',hs:'wall',facepull:'band',ytr:'floor',bandpull:'bar',revlunge:'floor',slglute:'floor',sideplank:'floor',kneeraise:'bar',nordic:'floor',calf:'floor',latraise:'band',deadhang:'bar'};
+const EQ={pull:'bar',dip:'dip',push:'floor',row:'bar',pike:'floor',legs:'floor',core:'floor',hs:'wall',facepull:'band',ytr:'floor',bandpull:'bar',revlunge:'floor',slglute:'floor',sideplank:'floor',kneeraise:'bar',nordic:'floor',calf:'floor',latraise:'band',deadhang:'bar',deadbug:'floor'};
 const EQN={bar:'عقلة',dip:'متوازي',floor:'أرض',wall:'جدار',band:'مطاط'};
 const MK=['chest','lats','traps','shoulders','sidedelt','reardelt','biceps','triceps','forearm','core','quads','glutes','hams','calves'];
 const nrm=t=>String(t).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
@@ -900,20 +908,20 @@ let pSub=(()=>{try{return localStorage.getItem(LS+'_ps')||'ov'}catch{return'ov'}
 function byDate(){const by={};for(const s of sessList())(by[s.date]=by[s.date]||[]).push(s);return by}
 const trainedOn=(ds,by)=>(by[ds]||[]).some(s=>s.sid!=='REST');
 function streaks(){const L=sessList();if(!L.some(s=>s.sid!=='REST'))return{day:0,wk:0};const by=byDate(),first=L.reduce((a,s)=>s.date<a?s.date:a,L[0].date);
- let day=0;for(let i=0;i<730;i++){const dt=new Date();dt.setDate(dt.getDate()-i);const ds=ymd(dt);if(ds<first)break;const ok=WEEK[dt.getDay()][1]==='REST'||trainedOn(ds,by);if(!ok){if(i===0)continue;break}day++}
+ let day=0;for(let i=0;i<730;i++){const dt=new Date();dt.setDate(dt.getDate()-i);const ds=ymd(dt);if(ds<first)break;const ok=(by[ds]||[]).length||[1,2].some(k=>{const x=new Date(dt);x.setDate(x.getDate()-k);return trainedOn(ymd(x),by)});if(!ok){if(i===0)continue;break}day++}
  const need=planN();let wk=0;const s0=new Date();s0.setDate(s0.getDate()-s0.getDay());
  for(let w=0;w<104;w++){const a=new Date(s0);a.setDate(a.getDate()-7*w);let n=0;for(let k=0;k<7;k++){const x=new Date(a);x.setDate(x.getDate()+k);if(trainedOn(ymd(x),by))n++}if(n>=need)wk++;else if(w===0)continue;else break}
  return{day,wk}}
 function calCard(){const now=new Date(),m=new Date(now.getFullYear(),now.getMonth()+calOff,1),y=m.getFullYear(),mo=m.getMonth(),nd=new Date(y,mo+1,0).getDate(),t=today(),by=byDate(),L=sessList(),first=L.length?L.reduce((a,s)=>s.date<a?s.date:a,L[0].date):t;
  let cells='';for(let i=0;i<m.getDay();i++)cells+='<span></span>';
- for(let d=1;d<=nd;d++){const ds=y+'-'+pad(mo+1)+'-'+pad(d),pl=WEEK[new Date(y,mo,d).getDay()][1],ss=by[ds]||[],tr=trainedOn(ds,by),rs=ss.some(s=>s.sid==='REST');
+ for(let d=1;d<=nd;d++){const ds=y+'-'+pad(mo+1)+'-'+pad(d),pl='REST',ss=by[ds]||[],tr=trainedOn(ds,by),rs=ss.some(s=>s.sid==='REST');
   let c=tr?'tr':rs?'rs':pl!=='REST'&&ds<t&&ds>=first?'miss':pl!=='REST'&&ds>=t?'pl':'';if(ds===t)c+=' td';
   const tl=tr?ss.filter(s=>s.sid!=='REST').map(s=>SESS[s.sid]?.ar||s.name||s.sid).join('، '):(pl==='REST'?'راحة':SESS[pl]?.ar||'');
   cells+=`<span class="${c}" title="${esc(tl)}">${ar(d)}</span>`}
  const mn=m.toLocaleDateString('ar-SA-u-ca-gregory-nu-arab',{month:'long',year:'numeric'});
  return `<div class="card"><div class="row"><h3 class="sp">📅 ${mn}</h3><button class="sm" data-cal="-1" aria-label="الشهر السابق">→</button><button class="sm" data-cal="1" aria-label="الشهر التالي" ${calOff>=0?'disabled':''}>←</button></div>
  <div class="cal"><i>ح</i><i>ن</i><i>ث</i><i>ر</i><i>خ</i><i>ج</i><i>س</i>${cells}</div>
- <div class="calk"><span><i class="tr"></i>تمرين</span><span><i class="rs"></i>راحة نشطة</span><span><i class="miss"></i>فاتك</span><span><i class="pl"></i>جاي</span></div></div>`}
+ <div class="calk"><span><i class="tr"></i>تمرين</span><span><i class="rs"></i>راحة نشطة</span></div></div>`}
 function volCard(){const s0=new Date();s0.setDate(s0.getDate()-s0.getDay());const W=[],L=sessList();
  for(let w=7;w>=0;w--){const a=new Date(s0);a.setDate(a.getDate()-7*w);const e=new Date(a);e.setDate(e.getDate()+7);const f=ymd(a),to=ymd(e);let reps=0,sec=0,sets=0;
   for(const s of L){if(s.date<f||s.date>=to)continue;for(const x of s.entries||[]){const v=x.sets.reduce((p,q)=>p+(q.v||0),0);sets+=x.sets.length;if(x.u==='sec')sec+=v;else reps+=v}}W.push({f,reps,sec,sets})}
@@ -1022,7 +1030,7 @@ V.progress=()=>{
  else if(pSub==='goals'){h+=goalsCard()+badgesCard()}
  else{
  if(!L.length)h+='<p class="mute">احفظ أول جلسة من صفحة اليوم، وتطلع هنا.</p>';
- h+=L.slice(0,60).map(s=>`<details class="card"><summary>${ar(s.date)} · ${s.day!=null?'يوم '+ar(s.day+1)+': ':''}${esc(SESS[s.sid]?.ar||s.name||s.sid)}${s.rpe?` · صعوبة ${ar(s.rpe)}`:''}</summary>
+ h+=L.slice(0,60).map(s=>`<details class="card"><summary>${ar(s.date)} · ${esc(SESS[s.sid]?.ar||s.name||s.sid)}${s.rpe?` · صعوبة ${ar(s.rpe)}`:''}</summary>
  ${(s.entries||[]).map(e=>`<div><b>${esc(e.ar)}</b>${e.w?` <span class="tag">+${ar(e.w)} كجم</span>`:''}: ${e.sets.map(x=>ar(x.v)+(x.r!=null?` <span class="mute">(راحة ${ar(x.r)}ث)</span>`:'')).join('، ')}${e.note?`<div class="mute">${esc(e.note)}</div>`:''}</div>`).join('')}
  ${s.steps?`<div class="mute">الخطوات: ${ar(s.steps)}</div>`:''}${s.walk?`<div class="mute">المشي: ${ar(s.walk)} د</div>`:''}${s.notes?`<p class="mute">${esc(s.notes)}</p>`:''}
  <button class="sm" data-del="${esc(s.id)}">احذف الجلسة</button></details>`).join('');
