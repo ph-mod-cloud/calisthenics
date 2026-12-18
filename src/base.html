@@ -227,7 +227,7 @@ SB:{ar:'قوة وثبات: دفع',sub:'هاند ستاند + متوازي + إ�
 HB:{ar:'تضخيم: سحب وذراع',sub:'ظهر + بايسبس + ترايسبس + كتف خلفي',mins:'٦٠–٧٠ دقيقة',items:[{l:'row',s:4},{f:'bandpull',s:4},{f:'bandcurl',g:'A'},{f:'bandohe',g:'A'},{f:'latraise',s:3,g:'B'},{f:'facepull',s:3,g:'B'},{f:'chintuck'},{f:'neckiso'}]},
 REST:{ar:'راحة نشطة',sub:'مشي + روتين الظهر العلوي',mins:'٢٠–٤٠ دقيقة (اختياري)',items:[]}
 };
-const WEEK=[['الجلسة ١','SA'],['الجلسة ٢','HA'],['الجلسة ٣','LO'],['الجلسة ٤','SB'],['الجلسة ٥','HB'],['راحة نشطة','REST']];
+const WEEK=[['اليوم ١','SA'],['اليوم ٢','HA'],['اليوم ٣','LO'],['اليوم ٤','REST'],['اليوم ٥','SB'],['اليوم ٦','HB'],['اليوم ٧','REST']];
 const BODY=[['weight','الوزن','كجم'],['waist','الخصر (عند السرة)','سم'],['hips','الحوض (أعرض نقطة)','سم'],['chest','الصدر','سم'],['shoulders','الأكتاف','سم'],['neck','الرقبة','سم']];
 const PAIRS=[['arm','العضد (الذراع مشدودة)'],['forearm','الساعد'],['thigh','الفخذ'],['calf','السمانة']];
 const SRC=[
@@ -263,7 +263,10 @@ const restAr=s=>s>=60?(s%60?ar((s/60).toFixed(1))+' د':ar(s/60)+' د'):ar(s)+' 
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
 function weekIdx(d){const s=new Date(d);s.setDate(s.getDate()-s.getDay());return Math.floor((s-new Date(2024,0,7))/6048e5)}
 const TSL=()=>WEEK.map((x,i)=>i).filter(i=>WEEK[i][1]!=='REST');
-function nextSlot(){const R=TSL();if(!R.length)return WEEK.length-1;const last=sessList().find(x=>x.day!=null&&R.includes(x.day)&&WEEK[x.day][1]===x.sid);if(!last)return R[0];const pos=R.indexOf(last.day);if(last.date===today())return last.day;return R[(pos+1)%R.length]}
+function nextSlot(){const last=sessList().find(x=>x.day!=null&&WEEK[x.day]&&WEEK[x.day][1]===x.sid);if(!last)return 0;if(last.date===today())return last.day;return (last.day+1)%WEEK.length}
+function cycleDone(){const ptr=nextSlot(),L=sessList(),out={};const lastI=L.findIndex(x=>x.day!=null&&WEEK[x.day]&&WEEK[x.day][1]===x.sid);if(lastI<0)return out;
+ let want=L[lastI].day;for(let i=lastI;i<L.length&&want>=0;i++){const x=L[i];if(x.day===want&&WEEK[x.day][1]===x.sid){out[want]=x.date;want--}}
+ if(L[lastI].day===WEEK.length-1&&L[lastI].date!==today())return {};return out}
 function sidFor(){return WEEK[nextSlot()][1]}
 function item(it,lv){if(it.l){const L=LAD[it.l],i=Math.min(lv[it.l]??L.start,L.steps.length-1),st=L.steps[i];return{key:it.l,lad:it.l,level:i,...st,s:it.s||st.s,fam:L,g:it.g}}const F=FIX[it.f];return{key:it.f,...F,s:it.s||F.s,g:it.g}}
 
@@ -338,10 +341,12 @@ const A={};
 
 V.today=()=>{
  const d=getDraft(),S=SESS[d.sid],lv=st.settings.levels;
- const strip=WEEK.map(([n,k],i)=>`<button class="day${i===d.day?' on':''}" data-day="${i}"><b>${k==='REST'?'راحة':'جلسة '+ar(TSL().indexOf(i)+1)}</b><span>${SESS[k].ar}</span></button>`).join('');
+ const cd=cycleDone();
+ const strip=WEEK.map(([n,k],i)=>`<button class="day${i===d.day?' on':''}${cd[i]?' dn':''}" data-day="${i}"><b>${cd[i]?'✓ ':''}يوم ${ar(i+1)}</b><span>${k==='REST'?'راحة':SESS[k].ar}</span></button>`).join('');
  const deload=deloadDue();
- let h=`<div class="zone"><div class="row"><div class="sp"><div class="mute">${ar(d.date)} · التطبيق يختار لك الجلسة اللي عليها الدور</div><h2 style="margin:2px 0">${d.sid==='REST'?'':esc(WEEK[d.day][0])+': '}${S.ar}</h2><div class="mute">${S.sub} · ${S.mins}</div></div></div>
+ let h=`<div class="zone"><div class="row"><div class="sp"><div class="mute">${ar(d.date)} · اللي عليه الدور (لو فوّتّ يوم يستناك)</div><h2 style="margin:2px 0">${esc(WEEK[d.day][0])}: ${S.ar}</h2><div class="mute">${S.sub} · ${S.mins}</div></div></div>
  <div class="days scroll" role="group" aria-label="اختر الجلسة">${strip}</div>${d.sid!=='REST'&&S.items.length>4?`<label class="ck"><input type="checkbox" id="short"${d.short?' checked':''}> جلسة قصيرة (لا ضاق وقتك): أول ٤ تمارين بس</label>`:''}</div>`;
+ h+=`<div class="card cyc"><h3>دورتك الحالية (٧ أيام)</h3><ol class="cycl">${WEEK.map(([n,k],i)=>`<li class="${cd[i]?'dn':i===d.day?'now':''}"><b>${cd[i]?'✓':i===d.day?'◀':ar(i+1)}</b><span>${esc(n)}: ${k==='REST'?'راحة':esc(SESS[k].ar)}</span><i>${cd[i]?ar(cd[i]):i===d.day?'الحين':''}</i></li>`).join('')}</ol><div class="mute">خلصت ${ar(Object.keys(cd).length)} من ${ar(WEEK.length)} أيام</div></div>`;
  if(d.sid!=='REST'&&!S.custom)h+=`<p class="mute" style="margin:4px 0 0">الترتيب مقصود: المهارة أول، بعدها الأصعب، بعدها التمارين المساعدة، والبطن آخر شي. لا تغيّره.</p>`;
  if(deload)h+=`<div class="warn"><b>صار لك ${ar(deload)} أسابيع بدون تخفيف.</b> هذا الأسبوع سوّ نص المجموعات وخل الصعوبة نفسها. <button class="sm" id="dlbtn">سجّلت أسبوع تخفيف</button></div>`;
  if(d.sid==='REST'){
@@ -355,9 +360,9 @@ V.today=()=>{
    while(ex.sets.length<it.s)ex.sets.push({v:'',r:''});
    const last=hist(it.key,it.lad?it.level:null)[0];
    const rd=ready(it);
-   h+=`<div class="card" id="c${ix}">${xtHtml(ix,it)}<div class="row"><div class="sp"><h3>${it.g?`<span class="tag ss">🔗 سوبرسِت ${it.g}</span> `:''}${esc(it.ar)} <span class="en">(${esc(it.en)})</span></h3>
-   <div><span class="tgt">${ar(it.s)} جولات × ${ar(it.lo)}–${ar(it.hi)} ${unitAr(it.u)}</span> · راحة ${restAr(it.rest)} · <span class="tag">RPE ${ar(it.rpe)}${it.rpe==='8'?'، آخر جولة ٩':''}</span>${it.lad?` <span class="tag">خطوة ${ar(it.level+1)} من ${ar(it.fam.steps.length)}</span>`:''}</div></div></div>
-   ${it.note?`<p class="mute" style="margin:6px 0 0">${esc(it.note)}</p>`:''}${it.why?`<p class="mute" style="margin:6px 0 0">${esc(it.why)}</p>`:''}
+   h+=`<div class="card" id="c${ix}">${xtHtml(ix,it)}<div class="row"><div class="sp"><h3><span class="dk" id="dk${ix}">${ex.sets.every(x=>x.ok)?'✓ ':''}</span>${it.g?`<span class="tag ss">🔗 سوبرسِت ${it.g}</span> `:''}${esc(it.ar)} <span class="en">(${esc(it.en)})</span></h3>
+   <div class="goal"><span><b>${ar(it.s)}</b> جولات</span><span>الحد الأدنى <b>${ar(it.lo)}</b> ${it.u==='sec'?'ث ثبات':'عدّة'}</span><span>الهدف <b>${ar(it.hi)}</b></span><span>راحة <b>${restAr(it.rest)}</b></span></div><div> <span class="tag">RPE ${ar(it.rpe)}${it.rpe==='8'?'، آخر جولة ٩':''}</span>${it.lad?` <span class="tag">خطوة ${ar(it.level+1)} من ${ar(it.fam.steps.length)}</span>`:''}</div></div></div>
+   ${it.lad?`<p class="mute" style="margin:6px 0 0">ما وصلت الحد الأدنى في أول جولتين؟ انزل خطوة أسهل. وصلت الهدف في كل الجولات جلستين ورا بعض؟ انتقل للأصعب.</p>`:''}${it.note?`<p class="mute" style="margin:6px 0 0">${esc(it.note)}</p>`:''}${it.why?`<p class="mute" style="margin:6px 0 0">${esc(it.why)}</p>`:''}
    ${last?`<p class="mute" style="margin:6px 0 0">آخر مرة (${ar(last.date)}): ${last.sets.map(x=>ar(x.v)).join('، ')}${last.w?' · +'+ar(last.w)+' كجم':''}</p>`:''}${prLine(it)}
    ${rd?`<div class="okmsg">كمّلت الحد الأعلى جلستين ورا بعض. جاهز للخطوة اللي بعدها. <button class="sm acc" data-up="${it.lad}">انتقل للخطوة التالية</button></div>`:''}
    <div class="sets"><span class="h">#</span><span class="h">${it.u==='sec'?'الثواني':'العدّات'}</span><span class="h">الراحة بعدها (ث)</span><span class="h">تم</span>
@@ -371,7 +376,7 @@ V.today=()=>{
   h+=`<div class="card"><div class="fgrid"><div><label for="srpe">صعوبة الجلسة كاملة (١–١٠)</label><input id="srpe" inputmode="numeric" value="${esc(d.rpe)}"></div><div><label for="steps">خطوات اليوم</label><input id="steps" inputmode="numeric" value="${esc(d.steps)}"></div></div></div>`;
  }
  h+=`<div class="card"><label class="mute" for="notes">ملاحظات (ألم، نوم، شعور)</label><textarea id="notes" rows="2">${esc(d.notes)}</textarea>
- <div class="row" style="margin-top:10px"><button class="pri" id="save">احفظ جلسة اليوم</button><span class="sp"></span><button id="reset">مسح المسودة</button></div></div>
+ <div class="row" style="margin-top:10px"><button class="pri" id="save">${d.sid==='REST'?'سجّلت يوم الراحة ✓':'احفظ جلسة اليوم ✓'}</button><span class="sp"></span><button id="reset">مسح المسودة</button></div></div>
  <div class="warn"><b>وقّف فوراً وراجع طبيب أو أخصائي علاج طبيعي إذا صار عندك:</b><ul>${RED.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
  return h;
 };
@@ -442,6 +447,7 @@ function doneSet(id){
  {const it0=item(SESS[d.sid].items[ix],st.settings.levels),v=parseFloat(inp.value),pb=bestOf(it0.key,it0.lad?it0.level:null,d.date),tb=Math.max(0,...d.ex[slot].sets.filter((x,k)=>k!==j&&x.ok).map(x=>parseFloat(x.v)||0));
   if(pb&&v>pb.v&&v>tb){toast('🏆 رقم قياسي جديد! '+ar(v)+' '+unitAr(it0.u)+' (كان '+ar(pb.v)+')');try{navigator.vibrate?.([80,60,80,60,200])}catch{}}}
  document.querySelector(`[data-done="${id}"]`)?.classList.add('on');
+ if(d.ex[slot].sets.every(x=>x.ok)){const k=$('dk'+ix);if(k)k.textContent='✓ '}
  stopTimer(true);
  const it=item(SESS[d.sid].items[ix],st.settings.levels),rest=restOf(it);
  {const items=SESS[d.sid].items,g=items[ix].g,go=k=>$('c'+k)?.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});

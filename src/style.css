@@ -208,3 +208,15 @@ details.xw{margin-top:6px}details.xw summary{min-height:38px;font-size:14px;colo
 .bctl .sm{min-width:40px;padding:0}
 .brow.gA,.brow.gB,.brow.gC,.brow.gD{border-inline-start:3px solid var(--org);padding-inline-start:8px}
 .tag.ss{background:#ffb21a22;color:var(--gold);border-color:#ffb21a55}
+/* ordered cycle */
+.goal{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.goal span{background:var(--zone);border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-size:13px;color:var(--mute)}
+.goal b{color:var(--ink);font-size:15px}
+.cycl{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px}
+.cycl li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:var(--zone);font-size:14px}
+.cycl li b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);font-size:13px}
+.cycl li span{flex:1}.cycl li i{font-style:normal;font-size:12px;color:var(--mute)}
+.cycl li.dn b{background:#d4a72c;border-color:#d4a72c;color:#111}.cycl li.dn span{opacity:.75}
+.cycl li.now{outline:2px solid var(--red)}.cycl li.now b{background:var(--red);border-color:var(--red);color:#fff}
+.day.dn:not(.on) b{color:#d4a72c}
+.dk{color:#d4a72c}
